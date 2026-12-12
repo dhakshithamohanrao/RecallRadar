@@ -19,6 +19,7 @@ scope:                      # decided in Phase 2, see notebooks/01_eda.ipynb
 split:                      # thresholds are tuned on dev only; test is reported once
   dev_start: "2014-01-01"
   dev_end: "2021-12-31"
+  dev_alerts_from: "2017-01-01" # dev results are reported from here, see detection.first_year
   test_start: "2022-01-01"
   test_end: "2025-12-31"        # alerts after this have under 12 months of follow-up
   min_test_recalls: 100
@@ -36,25 +37,26 @@ clustering:                 # fitted on the dev period only
   small_group: 5000
   max_per_group: 20000      # random sample per component for the fit; everything is assigned after
   assign_min_similarity: 0.60
+  merge_min_similarity: 0.80   # issues this similar describe one failure and are joined
+  max_recall_talk: 0.60        # issues whose complaints mostly discuss a recall are not monitored
 
 series:
-  year_bin: 2               # model years per series (2 = 2018-2019), so counts are not too thin
+  year_bin: 4               # model years per series (2016 = 2016-2019), so counts are not too thin
   first_month: "2013-01"
   last_month: "2026-11"     # last complete month in the data
 
-detection:                  # starting values, tuned on dev in Phase 7
+detection:                  # fixed on dev (alerts 2017-2021) before the test period was scored
   baseline_months: 12
   expected_floor: 0.5
-  alpha: 0.01
-  min_count: 5
-  consecutive_months: 2
+  min_recent: 3             # complaints in the last 3 months before a series can raise an alert
   cooldown_months: 12
+  first_year: 2017          # the ranking needs a few years of known outcomes to learn from
 
 evaluation:
   max_lead_months: 12       # same window as the false alarm rule: an alert is either right or false
   late_window_months: 12    # an alert up to a year after the recall is "late"
   false_alarm_window_months: 12
-  alerts_per_month: 50      # alert budget an analyst team could review; every method gets the same
+  alerts_per_month: 20      # new warnings an analyst reviews per month; every method gets the same
   signal_min_complaints: 5  # "detectable" recall: this many complaints in the year before it
   chance_runs: 20
   bootstrap_samples: 1000

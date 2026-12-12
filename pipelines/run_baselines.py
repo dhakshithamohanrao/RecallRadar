@@ -1,6 +1,7 @@
-"""Stage 4: tune every method on the dev period and score it once on the test period.
+"""Phase 4: the first baselines, on the official component field, at a fixed alert budget.
 
-Run from the project root:  python pipelines/run_evaluation.py
+Kept to reproduce notebook 04. The final comparison of all methods is run_evaluation.py.
+Run from the project root:  python pipelines/run_baselines.py
 """
 import time
 
@@ -13,7 +14,7 @@ from recallradar.evaluation.baselines import (
     make_alerts,
     tune_on_dev,
 )
-from recallradar.evaluation.match_recalls import match_events
+from recallradar.evaluation.data import event_pairs, load_tables
 from recallradar.nlp.keywords import keyword_groups
 from recallradar.timeseries.build_series import build_series, explode_groups, usable
 from recallradar.timeseries.detectors import poisson_score, ratio_score
@@ -22,23 +23,9 @@ from recallradar.utils.logger import get_logger
 from recallradar.utils.paths import resolve
 from recallradar.utils.tracking import log_run
 
-log = get_logger("run_evaluation")
+log = get_logger("run_baselines")
 SHOW = ["method", "recalls", "early", "late", "missed", "coverage", "coverage_low", "coverage_high",
         "coverage_detectable", "median_lead_weeks", "alerts_per_month", "false_alarm_rate"]
-
-
-def load_tables(cfg: dict) -> dict[str, pd.DataFrame]:
-    folder = resolve(cfg["paths"]["interim"])
-    return {n: pd.read_parquet(folder / f"{n}.parquet")
-            for n in ("complaints", "recalls", "investigations")}
-
-
-def event_pairs(tables: dict, keys: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """(recall-series pairs, recall and investigation pairs)."""
-    size = cfg["series"]["year_bin"]
-    rec = match_events(tables["recalls"], keys, "campaign_no", "recall_date", size)
-    inv = match_events(tables["investigations"], keys, "investigation_id", "open_date", size)
-    return rec, pd.concat([rec, inv], ignore_index=True)
 
 
 def log_to_mlflow(cfg: dict, experiment: str, name: str, setting: dict, dev: dict, test: dict) -> None:
@@ -113,6 +100,7 @@ def run_baselines(cfg: dict, tables: dict) -> pd.DataFrame:
 
 def main() -> None:
     cfg, start = load_config(), time.time()
+    cfg["series"]["year_bin"], cfg["evaluation"]["alerts_per_month"] = 2, 50     # as in Phase 4
     results = run_baselines(cfg, load_tables(cfg))
     out = resolve(cfg["paths"]["processed"]) / "baseline_results.csv"
     results.to_csv(out, index=False)

@@ -32,12 +32,13 @@ def detectable_recalls(series: SeriesSet, pairs: pd.DataFrame, min_complaints: i
 
 
 def period(cfg: dict, name: str) -> tuple[pd.Timestamp, pd.Timestamp]:
-    return pd.Timestamp(cfg["split"][f"{name}_start"]), pd.Timestamp(cfg["split"][f"{name}_end"])
+    start = cfg["split"]["dev_alerts_from" if name == "dev" else "test_start"]
+    return pd.Timestamp(start), pd.Timestamp(cfg["split"][f"{name}_end"])
 
 
 def make_alerts(series: SeriesSet, score: np.ndarray, setting: dict, cfg: dict) -> pd.DataFrame:
     raised = alert_months(score, series.counts, setting["threshold"], setting["min_count"],
-                          setting["consecutive"], cfg["detection"]["cooldown_months"])
+                          setting["consecutive"], cfg["detection"]["cooldown_months"], series.group)
     return alert_table(series, raised, score)
 
 
@@ -70,7 +71,7 @@ def threshold_for_budget(series: SeriesSet, score: np.ndarray, setting: dict, cf
     while lo < hi:
         mid = (lo + hi) // 2
         raised = alert_months(score, series.counts, grid[mid], setting["min_count"],
-                              setting["consecutive"], cfg["detection"]["cooldown_months"])
+                              setting["consecutive"], cfg["detection"]["cooldown_months"], series.group)
         lo, hi = (mid + 1, hi) if raised[:, cols].sum() > budget else (lo, mid)
     return float(grid[lo])
 

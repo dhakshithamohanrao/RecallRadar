@@ -17,6 +17,7 @@ class SeriesSet:
     months: pd.PeriodIndex    # one column per month
     counts: np.ndarray        # complaints, shape (series, months)
     severe: np.ndarray        # complaints with a crash, fire, injury or death
+    group: np.ndarray | None = None   # series that share one alert, see alert_months
 
 
 def year_group(year: pd.Series, size: int) -> pd.Series:
