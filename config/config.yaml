@@ -1,0 +1,50 @@
+# RecallRadar central settings. Nothing is hard-coded in the Python code.
+seed: 42
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  labelled: data/labelled
+  artifacts: data/artifacts
+  models: models
+  logs: logs
+
+scope:                      # decided in Phase 2 (EDA)
+  years_from: null          # first received year to keep
+  years_to: null            # last received year to keep
+  vehicles_only: true       # product type = vehicle (no tires, equipment, child seats)
+  top_makes: null           # null = all makes
+
+split:                      # decided in Phase 2; thresholds are tuned on dev only
+  dev_end: null             # last day of the dev period (YYYY-MM-DD)
+  test_start: null
+  test_end: null
+  min_test_recalls: 100
+
+nlp:
+  embedding_model: sentence-transformers/all-MiniLM-L6-v2
+  batch_size: 256
+  min_text_chars: 20
+
+clustering:                 # starting values, tuned in Phase 6
+  umap_components: 8
+  umap_metric: cosine
+  min_cluster_size: 20
+  assign_min_similarity: 0.5
+
+detection:                  # starting values, tuned on dev in Phase 7
+  baseline_months: 12
+  expected_floor: 0.5
+  alpha: 0.01
+  min_count: 5
+  consecutive_months: 2
+  cooldown_months: 12
+
+evaluation:
+  false_alarm_window_months: 12
+  bootstrap_samples: 1000
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiments: [baselines, component_classifier, clustering, detection, evaluation]

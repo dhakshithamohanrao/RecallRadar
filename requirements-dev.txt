@@ -1,0 +1,25 @@
+# Everything needed to build the data, models and evaluation (Python 3.10 - 3.12).
+# The deployed app uses the slim requirements.txt instead (Phase 12).
+pandas
+numpy
+pyarrow
+scikit-learn
+sentence-transformers
+umap-learn
+hdbscan
+statsmodels
+scipy
+ruptures
+lightgbm
+shap
+mlflow
+streamlit
+plotly
+fastapi
+uvicorn
+PyYAML
+joblib
+matplotlib
+jupyter
+pytest
+ruff
