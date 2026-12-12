@@ -7,6 +7,7 @@ DISCLAIMER = ("RecallRadar is a learning and portfolio project. Alerts are stati
               "findings or legal advice. The project does not judge or rank car manufacturers.")
 STATUS = {"open": ("Open", "blue", ":material/schedule:"), "confirmed": ("Confirmed", "green", ":material/check_circle:"),
           "not confirmed": ("Not confirmed", "gray", ":material/remove_circle:")}
+CARD_WIDTH = 190
 NO_BAR = {"displayModeBar": False}
 
 
@@ -21,9 +22,11 @@ def footer() -> None:
 
 
 def metrics(items: list[tuple[str, str, str]]) -> None:
-    """(label, value, help text) per card."""
-    for col, (label, value, note) in zip(st.columns(len(items)), items):
-        col.metric(label, value, help=note, border=True)
+    """(label, value, help text) per card. Cards move to a second row when the window is narrow."""
+    with st.container(horizontal=True):
+        for label, value, note in items:
+            with st.container(width=CARD_WIDTH):
+                st.metric(label, value, help=note, border=True)
 
 
 def status_badge(status: str) -> None:
