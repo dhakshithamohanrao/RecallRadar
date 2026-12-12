@@ -7,8 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import streamlit as st
 
 from app.components.cards import NO_BAR, footer, metrics, page
-from app.components.charts import leads, planted, years
 from app.components.data_access import table
+from app.components.trust_charts import leads, planted, years
 
 MAIN = "Main method"
 page("Trust checks", "verified")

@@ -203,3 +203,6 @@ Goal: show whether the results are luck. No method or setting was changed. Code:
 - The planted defects were the most useful test. Real recalls could not show this weakness. First candidate for Pro phase 2: combine
   the ranking with the growth test.
 - A crash in the first run: cars that only appear in recall letters had no total count when the letters were counted too.
+- The new page first failed on the live site although all tests passed: Streamlit only notices changed files while someone has the app
+  open, so the server kept an old copy of `charts.py`. The charts are now in a new file. After changing files in `app/components`, open
+  the live app and check it; "Reboot app" under "Manage app" clears old copies.
