@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/dhakshithamohanrao/RecallRadar/actions/workflows/ci.yml/badge.svg)](https://github.com/dhakshithamohanrao/RecallRadar/actions/workflows/ci.yml)
 
+**[Open the live dashboard: recallradar.streamlit.app](https://recallradar.streamlit.app)** (free hosting: if it sleeps, wake it up with the button and wait a moment)
+
 **Early-warning system for emerging vehicle defects.** RecallRadar groups public NHTSA
 complaints that describe the same failure, watches how fast each group grows, raises a ranked
 warning with evidence, and measures how many weeks before the real recall it would have warned.
@@ -9,7 +11,7 @@ warning with evidence, and measures how many weeks before the real recall it wou
 > Educational portfolio project. Alerts are statistical signals from public complaints. They are
 > not safety findings or legal advice, and the project does not judge or rank car manufacturers.
 
-**Status:** everything works locally; a public link is next. One-page summary: [docs/write_up.md](docs/write_up.md).
+**Status:** version 1.0, all core phases done. One-page summary: [docs/write_up.md](docs/write_up.md).
 What happened in each phase: [docs/progress_log.md](docs/progress_log.md).
 
 | Home | One warning with its evidence |
@@ -147,6 +149,7 @@ Data sources, columns and why each is kept: [docs/data_dictionary.md](docs/data_
 
 ## Data and privacy
 Complaints, recalls and investigations are public data of the US National Highway Traffic Safety
-Administration (NHTSA). Complaints are unverified statements by the public. Vehicle identification numbers, names, towns and
-dealers are never loaded, phone numbers and email addresses are masked, and only short extracts are published here.
+Administration (NHTSA). Complaints are unverified statements by the public. The columns with
+vehicle identification numbers, names, towns and dealers are never loaded. Phone numbers, email addresses and street addresses
+that are recognised inside the texts are masked, and only short extracts are published here.
 NHTSA has no part in this project and does not endorse it.

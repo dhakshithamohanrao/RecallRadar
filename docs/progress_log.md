@@ -174,3 +174,10 @@ All choices below were made on dev alerts (2017-2021) only.
 - GitHub Actions: ruff and pytest, and a second job that builds the Docker image and checks that the
   container answers. Docker is not installed on the development PC, so the image is only tested there.
 - Python fixed to 3.12, the only version the pinned packages were tested with.
+
+## Phase 12 - Deployment (2026-12-12)
+- Live at https://recallradar.streamlit.app (Streamlit Community Cloud). Every page was opened there; the app also
+  opens without a login and at phone size.
+- The host runs Python 3.14, development uses 3.12. GitHub now tests the dashboard on both.
+- Reading the live pages showed street addresses in about 30 of 7,099 complaint extracts. They are now masked.
+- Phase 9 (optional severity model and AI briefs) was not built; a simple severity score exists since phase 7.

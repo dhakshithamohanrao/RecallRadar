@@ -29,4 +29,5 @@ best simple method reached 11.4%, random warnings 8.7%.
 real signal. Comparing against simple and random methods was worth more than any extra model: without it, "28% of
 warnings were right" would have sounded far better than it is.
 
-Code, dashboard and all results: [github.com/dhakshithamohanrao/RecallRadar](https://github.com/dhakshithamohanrao/RecallRadar)
+Live dashboard: [recallradar.streamlit.app](https://recallradar.streamlit.app)
+Code and all results: [github.com/dhakshithamohanrao/RecallRadar](https://github.com/dhakshithamohanrao/RecallRadar)

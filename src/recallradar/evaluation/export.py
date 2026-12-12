@@ -11,6 +11,16 @@ from recallradar.utils.paths import resolve
 SNIPPET = 220
 INTRO = re.compile(r"^.*?\brecalling\b.*?\.\s+(?=[A-Z])", flags=re.DOTALL)
 
+# Street addresses and "MI 49437". Distances such as "60 MILES ON THE ROAD" must survive.
+_NO_STREET = (r"(?!(?:MPH|MILES?|MI|KM|MONTHS?|DAYS?|YEARS?|WEEKS?|HOURS?|MINUTES?|MINS?|SECONDS?|TIMES?|FEET|FT|YARDS?"
+              r"|ON|IN|THE|DOWN|AND|TO|A|LANE|PEOPLE|CARS?|[AP]M)\b)")
+_SUFFIX = (r"(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane|Pkwy|Parkway|Ct|Court|Pl|Place"
+           r"|ST|STREET|AVE|AVENUE|RD|ROAD|BLVD|DRIVE|LN|PKWY|CT)")
+ADDRESS = re.compile(rf"\b(?!(?:19|20)\d\d (?i:ford|edge|explorer|focus|fiesta))\d{{1,6}} (?:[NSEW]\.? )?(?:{_NO_STREET}[A-Z][\w'.]* ){{1,3}}{_SUFFIX}\b")
+_STATES = ("AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA"
+           "|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC|PR")
+ZIP_CODE = re.compile(rf"\b(?:{_STATES}),? \d{{5}}(?:-\d{{4}})?\b(?! ?(?:miles|mi\b|MILES|MILEAGE|km))")
+
 
 def defect(text: str, size: int) -> str:
     """Drop the standard first sentence ("X is recalling certain 2020-2022 ..."), which hides the failure."""
@@ -19,7 +29,7 @@ def defect(text: str, size: int) -> str:
 
 
 def snippet(text: str) -> str:
-    t = readable_text(text)
+    t = ZIP_CODE.sub("[place]", ADDRESS.sub("[address]", readable_text(text)))
     t = t.capitalize() if t.isupper() else t
     return t if len(t) <= SNIPPET else t[:SNIPPET].rsplit(" ", 1)[0] + " ..."
 

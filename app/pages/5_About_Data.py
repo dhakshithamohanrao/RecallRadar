@@ -44,8 +44,8 @@ right.markdown("""
   warnings matched the recalled failure.
 
 ### Privacy
-Vehicle identification numbers, names, towns and dealer details are never loaded. Phone numbers and e-mail addresses inside texts
-are masked. Only short extracts are shown.
+The columns with vehicle identification numbers, names, towns and dealers are never loaded. Phone numbers, e-mail addresses and
+street addresses that are recognised inside the texts are masked. Only short extracts are shown; they can still mention a place.
 
 ### Code
 [github.com/dhakshithamohanrao/RecallRadar](https://github.com/dhakshithamohanrao/RecallRadar)

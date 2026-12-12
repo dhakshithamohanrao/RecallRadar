@@ -21,7 +21,7 @@ st.title("RecallRadar")
 st.markdown("Car defects are often noticed late, because each owner's complaint looks like a single case. RecallRadar groups public US "
             "complaints that describe the same failure, raises 20 ranked warnings a month, and **measures how often a recall really followed**.")
 metrics([
-    ("Complaints analysed", f"{info['complaints']:,}", f"Received by the US regulator NHTSA from 2013 to {info['last_complaint']}, 25 most reported makes"),
+    ("Complaints", f"{info['complaints']:,}", f"Received by the US regulator NHTSA from 2013 to {info['last_complaint']}, 25 most reported makes"),
     ("Open warnings", f"{(alerts()['status'] == 'open').sum()}", "Raised in the last 12 months. Nobody knows yet whether a recall follows."),
     ("Proved right", f"{main.precision:.0%}",
      (f"2022-2025: a recall or investigation on the same vehicle and component within 12 months. Random warnings: {rand.precision:.0%}. "
