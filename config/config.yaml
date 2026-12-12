@@ -34,6 +34,11 @@ clustering:                 # starting values, tuned in Phase 6
   min_cluster_size: 20
   assign_min_similarity: 0.5
 
+series:
+  year_bin: 2               # model years per series (2 = 2018-2019), so counts are not too thin
+  first_month: "2013-01"
+  last_month: "2026-11"     # last complete month in the data
+
 detection:                  # starting values, tuned on dev in Phase 7
   baseline_months: 12
   expected_floor: 0.5
@@ -43,7 +48,12 @@ detection:                  # starting values, tuned on dev in Phase 7
   cooldown_months: 12
 
 evaluation:
+  max_lead_months: 12       # same window as the false alarm rule: an alert is either right or false
+  late_window_months: 12    # an alert up to a year after the recall is "late"
   false_alarm_window_months: 12
+  alerts_per_month: 50      # alert budget an analyst team could review; every method gets the same
+  signal_min_complaints: 5  # "detectable" recall: this many complaints in the year before it
+  chance_runs: 20
   bootstrap_samples: 1000
 
 mlflow:

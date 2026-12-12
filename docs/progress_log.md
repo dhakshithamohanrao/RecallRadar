@@ -42,3 +42,29 @@ What was done in each phase, what went wrong and what was decided.
   kept about 47,000 complaints in play.
 - Personal data: VIN, dealer, city and operator fields are never loaded; phone numbers (22,595
   texts), e-mails and VINs inside the text are masked. A dealer name can still appear in a text.
+
+## Phase 4 - Baselines and the evaluation harness (2026-12-12)
+Built the measuring stick first: monthly series, detectors, alert rules, recall matching, lead
+time, coverage, false alarms, bootstrap ranges, MLflow logging. 68 tests pass, including the
+leakage test (shuffling or deleting future months never changes a past alert).
+
+Test period (1,420 recalls dated 2022-2025, 519 detectable), same budget of 50 alerts a month:
+
+| Method | Coverage | Detectable recalls | Median lead | False alarms |
+|---|---|---|---|---|
+| Chance: random busy series (20 runs) | 14.0% | 38.0% | 28 weeks | 84.1% |
+| A: count vs 12-month average | 16.1% | 43.9% | 25 weeks | 81.9% |
+| A2: Poisson test | 15.0% | 41.0% | 28 weeks | 82.7% |
+| B: keywords in the text + Poisson | 12.3% | 33.5% | 25 weeks | 85.0% |
+
+- **Simple detectors are hardly better than chance.** Popular cars have many complaints and many
+  recalls, so even random alerts on busy series "warn" early. Without the chance row, 16% coverage
+  with 25 weeks of lead would have looked like a result.
+- Additions to the blueprint: a chance baseline, an equal alert budget for every method, coverage
+  of detectable recalls, and alerts dated on the first day after the month.
+- **Decision changed after a first look at test numbers:** the warning window went from 24 to 12
+  months. With 24 months the same alert could count as an early warning and as a false alarm.
+  The change lowers every method's coverage (baseline A: 28.8% at 100 alerts a month and 24
+  months, 16.1% now). Thresholds are still tuned on dev only.
+- Bugs found by tests: a crash when no recall has an early alert; "steering wheel" counted as
+  Wheels and tires in the keyword rules.

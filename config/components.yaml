@@ -31,7 +31,7 @@ groups:
   - {name: Visibility and glass, match: '^VISIBILITY',
      keywords: [windshield, wiper, sunroof, defrost, window, mirror, glass, crack]}
   - {name: Wheels and tires, match: '^WHEEL|^TIRE',
-     keywords: [tire, tires, wheel, lug nut, rim, tread, tpms]}
+     keywords: [tire, tires, wheels, wheel bearing, wheel fell, lug nut, rim, tread, tpms]}
   - {name: Doors and latches, match: '^LATCHES',
      keywords: [door, latch, lock, hood latch, liftgate, tailgate, door handle]}
   - {name: Body and structure, match: '^STRUCTURE', keywords: [rust, frame, corrosion, body, paint, roof, leak]}
