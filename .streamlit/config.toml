@@ -1,2 +1,20 @@
 [browser]
 gatherUsageStats = false
+
+[theme]
+font = "sans-serif"
+baseRadius = "0.5rem"
+
+[theme.light]
+primaryColor = "#2a78d6"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f3f6fa"
+textColor = "#1b2430"
+borderColor = "#dde3ea"
+
+[theme.dark]
+primaryColor = "#5b9cf0"
+backgroundColor = "#10151c"
+secondaryBackgroundColor = "#18202a"
+textColor = "#e8edf3"
+borderColor = "#2a3542"

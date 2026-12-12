@@ -40,3 +40,13 @@ def alert_outcomes(alerts: pd.DataFrame, events: pd.DataFrame, window: int = 12)
     hit = j[(j["event_date"] > j["alert_date"])
             & (j["event_date"] <= j["alert_date"] + pd.DateOffset(months=window))]
     return pd.Series(a["alert"].isin(hit["alert"]).to_numpy(), index=alerts.index)
+
+
+def earlier_step(alerts: pd.DataFrame, events: pd.DataFrame, months: int = 12) -> pd.Series:
+    """Latest recall or investigation on the same vehicle and component in the months before each
+    alert; empty when there was none. Such an alert may repeat a problem that is already known."""
+    a = alerts[["series_id", "alert_date"]].assign(alert=np.arange(len(alerts)))
+    j = a.merge(events[["series_id", "event_date"]], on="series_id")
+    j = j[(j["event_date"] <= j["alert_date"])
+          & (j["event_date"] > j["alert_date"] - pd.DateOffset(months=months))]
+    return pd.Series(a["alert"].map(j.groupby("alert")["event_date"].max()).to_numpy(), index=alerts.index)

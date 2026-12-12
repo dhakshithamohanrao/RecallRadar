@@ -19,6 +19,12 @@ _PHRASES = re.compile(r"\b(?:the )?consumer (?:writes|wrote|stated|states)(?: in
                       r"|\[(?:phone|email|vin)\]|\bNHTSA (?:campaign|recall) (?:number|no|id)\b[^.]{0,60}|\b(?:19|20)\d\d\b", re.IGNORECASE)
 
 
+def readable_text(text: str) -> str:
+    """For people: without the template sentences, but with the name and year of the car."""
+    t = re.sub(r"\s+", " ", _SENTENCES.sub(" ", text or "")).strip()
+    return t if len(t) >= 20 else (text or "").strip()
+
+
 def issue_text(text: str, make: str = "", model: str = "") -> str:
     t = _PHRASES.sub(" ", _SENTENCES.sub(" ", text or ""))
     for name in {make, make.replace("-", " "), model, *make.split("-")} - {""}:

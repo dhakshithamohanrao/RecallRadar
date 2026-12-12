@@ -147,3 +147,22 @@ All choices below were made on dev alerts (2017-2021) only.
 - 20 misses: 8 that owners cannot notice, 7 with at most one complaint, 5 ranked too low.
 - The labels in `data/labelled/` were made by the AI assistant and still need a human spot check.
 - Not done from the blueprint: screenshots of the MLflow comparison (runs are in the local `mlflow.db`).
+
+## Phase 10 - Dashboard (2026-12-12)
+- Streamlit app with six pages. It only reads `data/artifacts` (2 MB); nothing is computed in the app.
+- **Clicking through the app exposed a flaw in the evaluation.** The most severe "open" warning was about
+  a car recalled days before. 305 of the 960 test warnings came when an official step already existed;
+  51% of those proved right, against 18% of the new ones. A view "new warnings only" was added for all
+  methods (after test scoring, without changing any method):
+
+| Method (test period, new warnings only) | Right | Recalls caught |
+|---|---|---|
+| Random: issues | 11.1% | 4.0% |
+| Baseline A: count vs average | 12.5% | 6.0% |
+| Baseline A2: Poisson test | 13.5% | 5.8% |
+| Official component + learned ranking | 20.6% | 8.2% |
+| **Issues + learned ranking (main)** | **17.6%** | **7.3%** |
+
+- Other errors found by looking at the pages: models listed under the wrong make in multi-make recalls,
+  defect texts hidden behind the standard first sentence, and a crash for cars without any recall.
+- `requirements.txt` now holds only the four packages the dashboard needs.

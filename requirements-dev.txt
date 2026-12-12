@@ -1,5 +1,5 @@
 # Everything needed to build the data, models and evaluation (Python 3.10 - 3.12).
-# The deployed app uses the slim requirements.txt instead (Phase 12).
+# The deployed app uses the slim requirements.txt instead.
 pandas
 numpy
 pyarrow

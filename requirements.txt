@@ -1,0 +1,5 @@
+# Only what the dashboard needs. To rebuild the data and models, use requirements-dev.txt.
+streamlit==1.68.0
+pandas==3.1.2
+pyarrow==26.0.1
+plotly==7.2.0

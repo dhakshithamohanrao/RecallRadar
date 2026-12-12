@@ -13,7 +13,7 @@ from run_detection import raise_alerts, score_monitor
 from recallradar.evaluation.baselines import detectable_recalls, evaluate
 from recallradar.evaluation.citations import citing_complaints, recall_issues
 from recallradar.evaluation.data import event_pairs, load_tables
-from recallradar.evaluation.lead_time import recall_outcomes
+from recallradar.evaluation.lead_time import earlier_step, recall_outcomes
 from recallradar.evaluation.metrics import bootstrap_ci
 from recallradar.timeseries.detectors import poisson_score, ratio_score, window_poisson_score
 from recallradar.timeseries.issue_series import build_monitor, official_series
@@ -40,7 +40,7 @@ class Grader:
             self.linked = tables["recalls"][tables["recalls"]["campaign_no"].isin(self.links["event_id"])]
 
     def grade(self, alerts: pd.DataFrame, n_boot: int = 0) -> dict:
-        out = {}
+        out, new = {}, self.only_new(alerts)
         for p in ("dev", "test"):
             r = evaluate(alerts, self.tables["recalls"], *self.pairs, self.cfg, p, n_boot, self.detectable)
             r["precision"] = 1 - r.pop("false_alarm_rate")
@@ -50,8 +50,17 @@ class Grader:
                 f = evaluate(alerts, self.linked, self.links, self.pairs[1], self.cfg, p)
                 r["linked_recalls"], r["right_failure"] = f["recalls"], f["coverage"]
                 r["right_failure_lead"] = f["median_lead_weeks"]
+            f = evaluate(new, self.tables["recalls"], *self.pairs, self.cfg, p, n_boot, self.detectable)
+            r["new_alerts"], r["new_precision"], r["new_coverage"] = f["alerts"], 1 - f["false_alarm_rate"], f["coverage"]
+            if n_boot:
+                r["new_precision_low"], r["new_precision_high"] = 1 - f["far_high"], 1 - f["far_low"]
+                r["new_coverage_low"], r["new_coverage_high"] = f["coverage_low"], f["coverage_high"]
             out[p] = r
         return out
+
+    def only_new(self, alerts: pd.DataFrame) -> pd.DataFrame:
+        """Alerts without a recall or investigation on the same vehicle and component in the year before."""
+        return alerts[earlier_step(alerts, self.pairs[1]).isna()]
 
 
 def simple_alerts(series, score: np.ndarray, builder, cfg: dict) -> pd.DataFrame:
@@ -106,7 +115,7 @@ def main() -> None:
         for p in ("dev", "test"):
             r = pd.DataFrame([x[p] for x in runs])
             row = {"method": name, "period": p, **r.mean().to_dict()}
-            for k in ("coverage", "precision"):
+            for k in ("coverage", "precision", "new_coverage", "new_precision"):
                 row[f"{k}_low"], row[f"{k}_high"] = r[k].quantile([.025, .975])
             rows.append(row)
         log.info("%-44s test: right %.1f%% | recalls %.1f%%", name, 100 * rows[-1]["precision"], 100 * rows[-1]["coverage"])
@@ -139,14 +148,16 @@ def main() -> None:
     # Is the difference real? Same recalls for both methods, so the bootstrap is paired.
     lo, hi = pd.Timestamp(cfg["split"]["test_start"]), pd.Timestamp(cfg["split"]["test_end"])
     test = tables["recalls"][tables["recalls"]["recall_date"].between(lo, hi)]
-    early = {n: recall_outcomes(test, g.pairs[0], a, ev["max_lead_months"], ev["late_window_months"]).set_index("campaign_no")["outcome"].eq("early")
-             for n, (g, a) in kept.items()}
     main_name, pairs = "Issues + learned ranking (main method)", []
-    for n, e in early.items():
-        if n != main_name:
-            diff = early[main_name].astype(int) - e.reindex(early[main_name].index).astype(int)
-            low, high = bootstrap_ci(diff, n=2000)
-            pairs.append({"compared_with": n, "extra_coverage": diff.mean(), "low": low, "high": high})
+    for which in ("all warnings", "new warnings only"):
+        early = {n: recall_outcomes(test, g.pairs[0], a if which == "all warnings" else g.only_new(a), ev["max_lead_months"],
+                                    ev["late_window_months"]).set_index("campaign_no")["outcome"].eq("early")
+                 for n, (g, a) in kept.items()}
+        for n, e in early.items():
+            if n != main_name:
+                diff = early[main_name].astype(int) - e.reindex(early[main_name].index).astype(int)
+                low, high = bootstrap_ci(diff, n=2000)
+                pairs.append({"warnings": which, "compared_with": n, "extra_coverage": diff.mean(), "low": low, "high": high})
     pd.DataFrame(pairs).to_csv(folder / "paired_differences.csv", index=False)
 
     g, a = kept[main_name]

@@ -1,16 +1,25 @@
 """The small files the dashboard reads (data/artifacts). No personal columns, only short snippets."""
+import re
+
 import numpy as np
 import pandas as pd
 
-from recallradar.nlp.issue_text import issue_text
+from recallradar.nlp.issue_text import readable_text
 from recallradar.timeseries.detectors import trailing_mean
 from recallradar.utils.paths import resolve
 
 SNIPPET = 220
+INTRO = re.compile(r"^.*?\brecalling\b.*?\.\s+(?=[A-Z])", flags=re.DOTALL)
 
 
-def snippet(text: str, make: str, model: str) -> str:
-    t = issue_text(text, make, model)
+def defect(text: str, size: int) -> str:
+    """Drop the standard first sentence ("X is recalling certain 2020-2022 ..."), which hides the failure."""
+    short = INTRO.sub("", text, count=1).strip()
+    return (short if len(short) >= 20 else text)[:size]
+
+
+def snippet(text: str) -> str:
+    t = readable_text(text)
     t = t.capitalize() if t.isupper() else t
     return t if len(t) <= SNIPPET else t[:SNIPPET].rsplit(" ", 1)[0] + " ..."
 
@@ -23,7 +32,7 @@ def alert_evidence(alerts: pd.DataFrame, complaints: pd.DataFrame, size: int, n:
     j = alerts[["alert_id", "alert_date", *keys]].merge(c[[*keys, "odi_no", "received_date", "text"]], on=keys)
     j = j[(j["received_date"] < j["alert_date"]) & (j["received_date"] >= j["alert_date"] - pd.DateOffset(months=12))]
     j = j.sort_values(["alert_id", "received_date"]).groupby("alert_id").tail(n)
-    j["snippet"] = [snippet(t, mk, md) for t, mk, md in zip(j["text"], j["make"], j["model"])]
+    j["snippet"] = [snippet(t) for t in j["text"]]
     return j[["alert_id", "issue_id", "odi_no", "received_date", "snippet"]].reset_index(drop=True)
 
 
@@ -43,12 +52,22 @@ def backtest_table(alerts: pd.DataFrame, recall_pairs: pd.DataFrame, outcomes: p
     first = recall_pairs.merge(alerts[["series_id", "alert_id", "issue_id", "alert_date"]], on="series_id")
     first = first.merge(outcomes[["campaign_no", "first_alert", "late_alert"]], left_on="event_id", right_on="campaign_no")
     first = first[first["alert_date"] == first["first_alert"].fillna(first["late_alert"])].drop_duplicates("event_id")
-    info = recalls.groupby("campaign_no").agg(make=("make", "first"), models=("model", lambda s: ", ".join(sorted(set(s))[:6])),
+    recalls = recalls.assign(vehicle=recalls["make"] + " " + recalls["model"])
+    info = recalls.groupby("campaign_no").agg(make=("make", "first"), vehicles=("vehicle", lambda s: ", ".join(sorted(set(s))[:6])),
                                               component_groups=("component_groups", "first"), influenced_by=("influenced_by", "first"),
                                               units_affected=("units_affected", "first"), defect_text=("defect_text", "first")).reset_index()
-    info["defect_text"] = info["defect_text"].str.slice(0, 400)
+    info["defect_text"] = [defect(t, 400) for t in info["defect_text"]]
     out = outcomes.drop(columns=["matched"]).merge(info, on="campaign_no")
     return out.merge(first[["event_id", "alert_id", "issue_id"]], left_on="campaign_no", right_on="event_id", how="left").drop(columns="event_id")
+
+
+def events_table(recalls: pd.DataFrame, investigations: pd.DataFrame) -> pd.DataFrame:
+    """Recalls and investigations per vehicle, for the markers in the charts."""
+    cols = ["event_id", "event_date", "make", "model", "year_from", "year_to", "component_groups", "text"]
+    r = recalls.rename(columns={"campaign_no": "event_id", "recall_date": "event_date"})
+    r = r.assign(text=[defect(t, 300) for t in r["defect_text"]])[cols].assign(kind="recall")
+    i = investigations.rename(columns={"investigation_id": "event_id", "open_date": "event_date", "subject": "text"})
+    return pd.concat([r, i[cols].assign(kind="investigation")], ignore_index=True)
 
 
 def save(tables: dict[str, pd.DataFrame], cfg: dict) -> dict[str, float]:

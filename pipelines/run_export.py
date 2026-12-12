@@ -8,8 +8,14 @@ import pickle
 import pandas as pd
 
 from recallradar.evaluation.data import event_pairs, load_tables
-from recallradar.evaluation.export import alert_evidence, backtest_table, save, series_table
-from recallradar.evaluation.lead_time import alert_outcomes
+from recallradar.evaluation.export import (
+    alert_evidence,
+    backtest_table,
+    events_table,
+    save,
+    series_table,
+)
+from recallradar.evaluation.lead_time import alert_outcomes, earlier_step
 from recallradar.utils.config import load_config
 from recallradar.utils.logger import get_logger
 from recallradar.utils.paths import resolve
@@ -31,6 +37,7 @@ def main() -> None:
     confirmed = alert_outcomes(alerts, events, window)
     open_until = pd.Timestamp(cfg["scope"]["received_to"]) - pd.DateOffset(months=window)
     alerts["status"] = confirmed.map({True: "confirmed", False: "not confirmed"}).where(confirmed | (alerts["alert_date"] <= open_until), "open")
+    alerts["earlier_step"] = earlier_step(alerts, events)
     size = family[family.isin(issues["issue_id"])].value_counts()
     sizes = save({
         "alerts": alerts.drop(columns=["series_id"]),
@@ -38,6 +45,7 @@ def main() -> None:
         "issues": issues[["issue_id", "component_group", "keywords"]].assign(size=issues["issue_id"].map(size).fillna(0).astype(int)),
         "series": series_table(series), "examples": alert_evidence(alerts, complaints[complaints["issue_id"].notna()], cfg["series"]["year_bin"]),
         "backtest": backtest_table(alerts, rec, pd.read_parquet(folder / "recall_outcomes.parquet"), tables["recalls"]),
+        "events": events_table(tables["recalls"], tables["investigations"]),
         "results": pd.read_csv(folder / "results.csv")}, cfg)
     meta = {"data_downloaded": "2026-12-12", "last_complaint": cfg["scope"]["received_to"], "complaints": len(tables["complaints"]),
             "recalls": int(tables["recalls"]["campaign_no"].nunique()), "issues": len(issues), "alerts": len(alerts),

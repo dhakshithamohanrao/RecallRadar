@@ -7,24 +7,65 @@ warning with evidence, and measures how many weeks before the real recall it wou
 > Educational portfolio project. Alerts are statistical signals from public complaints. They are
 > not safety findings or legal advice, and the project does not judge or rank car manufacturers.
 
-**Status:** phases 1 to 8 of 12 are done (data, text models, issues, alerts, backtest). Next: the
-dashboard. What happened in each phase: [docs/progress_log.md](docs/progress_log.md).
+**Status:** phases 1 to 8 and 10 of 12 are done (data, text models, issues, alerts, backtest, dashboard).
+Next: packaging and a live link. What happened in each phase: [docs/progress_log.md](docs/progress_log.md).
+
+| Home | One warning with its evidence |
+|---|---|
+| ![Home page with the main results](docs/screenshots/home.jpg) | ![Trend chart and complaints behind one warning](docs/screenshots/issue.jpg) |
+
+## Run the dashboard (about 3 minutes)
+All files the dashboard needs are in this repository: no data download, no API key, no graphics card.
+You need [Python 3.12](https://www.python.org/downloads/) and [Git](https://git-scm.com/downloads).
+
+**Windows (PowerShell)**
+```powershell
+git clone https://github.com/dhakshithamohanrao/RecallRadar.git
+cd RecallRadar
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m streamlit run app/Home.py
+```
+
+**macOS or Linux**
+```bash
+git clone https://github.com/dhakshithamohanrao/RecallRadar.git
+cd RecallRadar
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m streamlit run app/Home.py
+```
+
+The browser opens at <http://localhost:8501>. If it does not, open that address yourself.
+Stop the dashboard with `Ctrl+C` in the terminal. Next time, only the last command is needed.
+
+| Problem | Solution |
+|---|---|
+| Streamlit asks for an email | Press Enter to skip it |
+| `Port 8501 is already in use` | Add `--server.port 8502` to the last command |
+| `py` is not recognised, or 3.12 is not found | Install Python 3.12 from python.org, then open a new terminal |
+| `No module named streamlit` | Run the `pip install` line again, inside the `RecallRadar` folder |
 
 ## Results
 Test period: 1,420 recalls dated 2022-2025. Every method raises the same 20 warnings a month; all
 settings were fixed on 2017-2021 before the test period was scored.
 
-| Method | Warnings that proved right | Recalls caught | Detectable recalls caught |
-|---|---|---|---|
-| Random warnings on issues | 19.6% | 8.7% | 20.3% |
-| Best simple baseline (Poisson test on the official component) | 23.0% | 11.4% | 26.6% |
-| **Main method: issues + learned ranking** | **28.2%** (25.3-31.1) | **14.5%** (12.6-16.2) | **33.7%** |
-| Official component + learned ranking | 29.0% | 15.4% | 35.1% |
+| Method | Warnings that proved right | Recalls caught | New warnings only: right | New warnings only: caught |
+|---|---|---|---|---|
+| Random warnings on issues | 19.6% | 8.7% | 11.1% | 4.0% |
+| Best simple baseline (Poisson test on the official component) | 23.0% | 11.4% | 13.5% | 5.8% |
+| **Main method: issues + learned ranking** | **28.2%** (25.3-31.1) | **14.5%** (12.6-16.2) | **17.6%** (14.8-20.5) | **7.3%** (5.9-8.6) |
+| Official component + learned ranking | 29.0% | 15.4% | 20.6% | 8.2% |
 
 ![Results of all methods with 95% ranges](docs/screenshots/results.png)
 
 **What this means, including what did not work**
-- The main method beats every simple baseline (paired 95% range against the best: +1.3 to +4.8 points).
+- **A third of the warnings repeat known problems:** a recall or investigation on the same vehicle and component
+  already existed in the year before. "New warnings only" leaves them out. This view was added after the test
+  period had been scored; no method was changed.
+- On new warnings the lead is small: +1.5 points over the Poisson test (95% range 0.1 to 2.9), and +1.3 points
+  over the simple count rule, which may be chance (-0.2 to 2.7).
+- On all warnings the main method beats every simple baseline (paired 95% range against the best: +1.3 to +4.8 points).
 - **The learned ranking helps, the grouping by meaning does not** catch more recalls: official labels
   with the same ranking do as well.
 - **"Caught" means same vehicle and component, not the same failure.** Of 50 early warnings read one by
@@ -34,7 +75,8 @@ settings were fixed on 2017-2021 before the test period was scored.
   which mostly start from warranty data that no complaint shows.
 - Details, charts and error analysis: [notebooks/05_error_analysis.ipynb](notebooks/05_error_analysis.ipynb).
 
-## Set up (Windows)
+## Set up for development (Windows)
+Only needed to rebuild the data and the models or to run the tests.
 ```powershell
 cd RecallRadar
 py -3.12 -m venv .venv
