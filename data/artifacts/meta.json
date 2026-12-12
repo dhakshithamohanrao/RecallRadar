@@ -1,0 +1,12 @@
+{
+  "data_downloaded": "2026-12-12",
+  "last_complaint": "2026-12-10",
+  "complaints": 866033,
+  "recalls": 4337,
+  "issues": 595,
+  "alerts": 2380,
+  "test_period": [
+    "2022-01-01",
+    "2025-12-31"
+  ]
+}

@@ -1,0 +1,59 @@
+"""The small files the dashboard reads (data/artifacts). No personal columns, only short snippets."""
+import numpy as np
+import pandas as pd
+
+from recallradar.nlp.issue_text import issue_text
+from recallradar.timeseries.detectors import trailing_mean
+from recallradar.utils.paths import resolve
+
+SNIPPET = 220
+
+
+def snippet(text: str, make: str, model: str) -> str:
+    t = issue_text(text, make, model)
+    t = t.capitalize() if t.isupper() else t
+    return t if len(t) <= SNIPPET else t[:SNIPPET].rsplit(" ", 1)[0] + " ..."
+
+
+def alert_evidence(alerts: pd.DataFrame, complaints: pd.DataFrame, size: int, n: int = 3) -> pd.DataFrame:
+    """The newest complaints behind each alert, all received before the alert date."""
+    c = complaints[~complaints["is_short"] & complaints["text"].str.len().ge(60)]
+    c = c.assign(year_group=(c["model_year"] // size * size).fillna(-1).astype(int))
+    keys = ["issue_id", "make", "model", "year_group"]
+    j = alerts[["alert_id", "alert_date", *keys]].merge(c[[*keys, "odi_no", "received_date", "text"]], on=keys)
+    j = j[(j["received_date"] < j["alert_date"]) & (j["received_date"] >= j["alert_date"] - pd.DateOffset(months=12))]
+    j = j.sort_values(["alert_id", "received_date"]).groupby("alert_id").tail(n)
+    j["snippet"] = [snippet(t, mk, md) for t, mk, md in zip(j["text"], j["make"], j["model"])]
+    return j[["alert_id", "issue_id", "odi_no", "received_date", "snippet"]].reset_index(drop=True)
+
+
+def series_table(series) -> pd.DataFrame:
+    """Long table of the months with complaints; the app fills the empty months with zero."""
+    s, t = np.nonzero(series.counts)
+    expected = trailing_mean(series.counts, 12, 0.0)
+    out = series.keys.iloc[s][["issue_id", "make", "model", "year_group"]].reset_index(drop=True)
+    out["month"] = series.months[t].to_timestamp()
+    out["count"], out["severe_count"] = series.counts[s, t].astype("int16"), series.severe[s, t].astype("int16")
+    out["expected"] = np.round(expected[s, t], 2).astype("float32")
+    return out
+
+
+def backtest_table(alerts: pd.DataFrame, recall_pairs: pd.DataFrame, outcomes: pd.DataFrame, recalls: pd.DataFrame) -> pd.DataFrame:
+    """One row per recall with the alert that came first, if any."""
+    first = recall_pairs.merge(alerts[["series_id", "alert_id", "issue_id", "alert_date"]], on="series_id")
+    first = first.merge(outcomes[["campaign_no", "first_alert", "late_alert"]], left_on="event_id", right_on="campaign_no")
+    first = first[first["alert_date"] == first["first_alert"].fillna(first["late_alert"])].drop_duplicates("event_id")
+    info = recalls.groupby("campaign_no").agg(make=("make", "first"), models=("model", lambda s: ", ".join(sorted(set(s))[:6])),
+                                              component_groups=("component_groups", "first"), influenced_by=("influenced_by", "first"),
+                                              units_affected=("units_affected", "first"), defect_text=("defect_text", "first")).reset_index()
+    info["defect_text"] = info["defect_text"].str.slice(0, 400)
+    out = outcomes.drop(columns=["matched"]).merge(info, on="campaign_no")
+    return out.merge(first[["event_id", "alert_id", "issue_id"]], left_on="campaign_no", right_on="event_id", how="left").drop(columns="event_id")
+
+
+def save(tables: dict[str, pd.DataFrame], cfg: dict) -> dict[str, float]:
+    folder, sizes = resolve(cfg["paths"]["artifacts"]), {}
+    for name, df in tables.items():
+        df.to_parquet(folder / f"{name}.parquet", index=False, compression="zstd")
+        sizes[name] = (folder / f"{name}.parquet").stat().st_size / 1e6
+    return sizes

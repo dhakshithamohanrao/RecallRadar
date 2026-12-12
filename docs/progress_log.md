@@ -105,3 +105,45 @@ Trained on 200,000 complaints from 2014-2021, tested on 100,000 from 2022-2025, 
   problems appear after the fit.
 - TF-IDF ablation at the same threshold: 1,187 issues but 57% unassigned. The two similarity scales
   are not directly comparable; Phase 8 decides which gives earlier warnings.
+
+## Phase 7 - Series, detectors and alerts (2026-12-12)
+All choices below were made on dev alerts (2017-2021) only.
+- **Growth detectors alone do not work.** Poisson, EWMA and CUSUM on issue series were no better than
+  the plain rule "3 complaints in a month". As a predictor of a recall, growth has an AUC of 0.515.
+- **The alert budget of Phase 4 was too generous.** With 50 alerts a month and a 12-month cooldown,
+  about every series that qualifies (60 a month) is alerted once, so the ranking never matters. Now:
+  the 20 strongest new warnings per month for every method. The Phase 4 table is not comparable.
+- **Learned ranking:** LightGBM on 13 facts known at the alert date (volume, share, growth, severity,
+  vehicle age, spread over vehicles, component). Walk-forward: the model for year Y learns only from
+  months whose outcome was known before Y. Tests prove that later complaints and recalls change nothing.
+- Known investigations improve the ranking but are not used in the main method: a warning after the
+  regulator opened a case is not early.
+- 144 issues that are mostly recall talk are not monitored; near-duplicates are joined (595 issues).
+- Complaints that fit no issue are watched per make and component (223 coarse alerts).
+- `severity_score` (0-100): 40% share with crash, fire or injury, 30% volume, 30% growth, fixed scales.
+
+## Phase 8 - Full evaluation (2026-12-12)
+| Method (test period, 960 warnings each) | Right | Recalls caught | Detectable |
+|---|---|---|---|
+| Random: official component | 14.1% | 7.7% | 17.7% |
+| Baseline A: count vs average | 18.9% | 10.2% | 23.8% |
+| Baseline A2: Poisson test | 23.0% | 11.4% | 26.6% |
+| Baseline B: keywords + Poisson | 19.5% | 10.4% | 24.1% |
+| Official component + learned ranking | 29.0% | 15.4% | 35.1% |
+| Random: issues | 19.6% | 8.7% | 20.3% |
+| Issues + growth | 22.0% | 10.1% | 23.6% |
+| Issues + disproportionality | 18.4% | 7.4% | 17.2% |
+| **Issues + learned ranking (main)** | **28.2%** | **14.5%** | **33.7%** |
+| Main + known investigations | 32.7% | 15.8% | 36.6% |
+| TF-IDF issues + learned ranking | 19.3% | 9.0% | 21.0% |
+
+- Nothing was changed after the test period was scored.
+- Matching a recall to an issue by text similarity failed: recalls describe the cause, owners the
+  symptom. 46,149 citations of recall numbers inside complaints link them instead (824 recalls). They
+  are used for grading only. On the 197 linked test recalls the main method named the right issue
+  before 13.7% of them, random warnings before 11.6%: hardly a difference.
+- 50 matches read: 19 same failure, 7 related, 24 another failure of the same component.
+- 20 false alarms: 12 plausible but unconfirmed, 4 confirmed later than 12 months, 4 comfort or wear.
+- 20 misses: 8 that owners cannot notice, 7 with at most one complaint, 5 ranked too low.
+- The labels in `data/labelled/` were made by the AI assistant and still need a human spot check.
+- Not done from the blueprint: screenshots of the MLflow comparison (runs are in the local `mlflow.db`).

@@ -1,0 +1,51 @@
+"""Stage 5: write the small files the dashboard needs to data/artifacts.
+
+Run from the project root:  python pipelines/run_export.py
+"""
+import json
+import pickle
+
+import pandas as pd
+
+from recallradar.evaluation.data import event_pairs, load_tables
+from recallradar.evaluation.export import alert_evidence, backtest_table, save, series_table
+from recallradar.evaluation.lead_time import alert_outcomes
+from recallradar.utils.config import load_config
+from recallradar.utils.logger import get_logger
+from recallradar.utils.paths import resolve
+
+log = get_logger("run_export")
+
+
+def main() -> None:
+    cfg = load_config()
+    folder, tables = resolve(cfg["paths"]["processed"]), load_tables(cfg)
+    with open(folder / "monitor.pkl", "rb") as f:
+        series = pickle.load(f)["series"]
+    alerts, issues = pd.read_parquet(folder / "alerts.parquet"), pd.read_parquet(folder / "monitored_issues.parquet")
+    family = pd.read_parquet(folder / "complaint_family.parquet").set_index("odi_no")["issue_id"]
+    complaints = tables["complaints"].assign(issue_id=tables["complaints"]["odi_no"].map(family))
+    rec, events = event_pairs(tables, series.keys, cfg)
+
+    window = cfg["evaluation"]["false_alarm_window_months"]
+    confirmed = alert_outcomes(alerts, events, window)
+    open_until = pd.Timestamp(cfg["scope"]["received_to"]) - pd.DateOffset(months=window)
+    alerts["status"] = confirmed.map({True: "confirmed", False: "not confirmed"}).where(confirmed | (alerts["alert_date"] <= open_until), "open")
+    size = family[family.isin(issues["issue_id"])].value_counts()
+    sizes = save({
+        "alerts": alerts.drop(columns=["series_id"]),
+        "pool_alerts": pd.read_parquet(folder / "pool_alerts.parquet").drop(columns=["series_id"]),
+        "issues": issues[["issue_id", "component_group", "keywords"]].assign(size=issues["issue_id"].map(size).fillna(0).astype(int)),
+        "series": series_table(series), "examples": alert_evidence(alerts, complaints[complaints["issue_id"].notna()], cfg["series"]["year_bin"]),
+        "backtest": backtest_table(alerts, rec, pd.read_parquet(folder / "recall_outcomes.parquet"), tables["recalls"]),
+        "results": pd.read_csv(folder / "results.csv")}, cfg)
+    meta = {"data_downloaded": "2026-12-12", "last_complaint": cfg["scope"]["received_to"], "complaints": len(tables["complaints"]),
+            "recalls": int(tables["recalls"]["campaign_no"].nunique()), "issues": len(issues), "alerts": len(alerts),
+            "test_period": [cfg["split"]["test_start"], cfg["split"]["test_end"]]}
+    (resolve(cfg["paths"]["artifacts"]) / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    log.info("Artifacts (MB): %s", {k: round(v, 2) for k, v in sizes.items()})
+    log.info("Alert status: %s", alerts["status"].value_counts().to_dict())
+
+
+if __name__ == "__main__":
+    main()

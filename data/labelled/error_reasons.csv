@@ -1,0 +1,7 @@
+kind,cases,reason
+false alarm,12,"Plausible defect, but no recall or investigation so far; evidence is thin (3 to 5 complaints)"
+false alarm,4,"The official step came, but later than 12 months"
+false alarm,4,"Comfort or wear, not a safety defect (air conditioning, brake pads)"
+missed recall,8,"Owners cannot notice it (warning labels, crash-only parts, hidden welds)"
+missed recall,7,At most one complaint in the year before
+missed recall,5,"A few complaints, but ranked below the 20 monthly warnings or under the minimum"
