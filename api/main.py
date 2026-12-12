@@ -35,7 +35,7 @@ def to_alert(r) -> dict:
     known_years = r.year_group > 0
     return {"alert_id": r.alert_id, "make": r.make, "model": r.model, "year_from": r.year_group if known_years else None,
             "year_to": r.year_group + YEAR_BIN - 1 if known_years else None, "component": r.component_group, "issue_id": r.issue_id,
-            "keywords": r.keywords.split(", "), "raised": r.alert_date.date(), "status": r.status,
+            "keywords": r.keywords.split(", "), "raised": r.alert_date.date(), "status": r.status, "reason": r.reason,
             "earlier_official_step": None if pd.isna(r.earlier_step) else r.earlier_step.date(), "complaints_3m": r.complaints_3m,
             "complaints_12m": r.complaints_12m, "severe_12m": r.severe_12m, "severity_score": round(r.severity_score, 1)}
 

@@ -206,3 +206,34 @@ Goal: show whether the results are luck. No method or setting was changed. Code:
 - The new page first failed on the live site although all tests passed: Streamlit only notices changed files while someone has the app
   open, so the server kept an old copy of `charts.py`. The charts are now in a new file. After changing files in `app/components`, open
   the live app and check it; "Reboot app" under "Manage app" clears old copies.
+
+## Pro phase 2 - Smarter detection (2026-12-13)
+Goal: fewer false alarms, and find new kinds of problems. Code: `pipelines/run_smarter.py`, `pipelines/run_refit.py`. All numbers: `notebooks/07_smarter_detection.ipynb`.
+
+| Step | Result |
+|---|---|
+| P2.1-2.4, 2.6 Better detectors | Exposure, season, negative binomial, pooling, change point: none beats the simple growth test on 2017-2021 (recalls caught 4.9 to 6.0%, all within chance) |
+| P2.5 Control of accidental alarms (FDR) | No effect with 5 places a month: the fixed budget is already stricter |
+| P2.7 Publicity effect | Complaints rise by about a third in the 3 months before a recall and by about half just after it |
+| P2.8 Forecasts | Last year's same months are worst. Best: 12-month average adjusted for the car's other complaints |
+| P2.9 Combination | 15 places for the ranking, 5 for fast growth, known problems skipped. **This is version 2** |
+| P2.10 Grouping every quarter | 234 new kinds of failures, fewer complaints without a group, not more recalls (8.7% against 8.9%). Not used |
+| P2.11 New models | Warnings from 2 complaints did not help on 2017-2021. The minimum stays 3 |
+
+**Before and after (2022-2025, new warnings only)**
+
+| | Version 1 | Version 2 |
+|---|---|---|
+| Recalls caught | 7.3% | 8.9% |
+| Warnings that proved right | 17.6% | 16.6% |
+| Planted defects found | 31% | 92% |
+| Catching the same 7.3% of recalls: warnings / false alarms a month | 20 / 14 | 14 / 11 |
+| ... share of new warnings that are false | 82% | 81% |
+
+- The gain in recalls comes from skipping known problems. The growth places find planted defects, but with real recalls they prove right no more often than random.
+- The official component labels with the same ranking catch more (11.0%). The groups stay because they explain what is wrong.
+- **Corrected on the way:** the first rule for the number of growth places ("as many as possible within one point") chose all 20, although fewer
+  warnings were right. One point is too wide here. The rule was replaced after seeing 2017-2021, before 2022-2025 was scored.
+- The ideas for version 2 came from tests that had already used 2022-2025, so this test is less strict than the first one.
+- New leakage tests: a refit never sees its own quarter, and later issues never change an earlier label.
+- The refit first ran out of memory with eight helpers; it now loads only the columns it needs and uses three.

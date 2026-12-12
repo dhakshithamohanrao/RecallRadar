@@ -160,7 +160,9 @@ def main() -> None:
                 pairs.append({"warnings": which, "compared_with": n, "extra_coverage": diff.mean(), "low": low, "high": high})
     pd.DataFrame(pairs).to_csv(folder / "paired_differences.csv", index=False)
 
-    g, a = kept[main_name]
+    # The recall table of the dashboard uses the warnings of the current version, see run_smarter.py for its comparison.
+    g = kept[main_name][0]
+    a = g.only_new(pd.read_parquet(folder / "alerts.parquet"))
     out = recall_outcomes(tables["recalls"], g.pairs[0], a, ev["max_lead_months"], ev["late_window_months"])
     out = out.assign(detectable=out["campaign_no"].isin(detectable), linked=out["campaign_no"].isin(g.links["event_id"]))
     exact = recall_outcomes(g.linked, g.links, a, ev["max_lead_months"], ev["late_window_months"]).set_index("campaign_no")["outcome"]

@@ -69,15 +69,6 @@ def alerts() -> pd.DataFrame:
 
 
 @st.cache_data
-def hit_rates() -> dict[bool, float]:
-    """Share of confirmed warnings in the test period, by whether an official step already existed."""
-    start, end = meta()["test_period"]
-    t = alerts()
-    t = t[t["alert_date"].between(start, end)]
-    return t["status"].eq("confirmed").groupby(t["known"]).mean().to_dict()
-
-
-@st.cache_data
 def monthly(make: str, model: str, year_group: int, issue_id: str) -> pd.DataFrame:
     """Every full month of one series, with zeros where nobody complained."""
     s = table("series")

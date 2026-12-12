@@ -11,7 +11,7 @@ warning with evidence, and measures how many weeks before the real recall it wou
 > Educational portfolio project. Alerts are statistical signals from public complaints. They are
 > not safety findings or legal advice, and the project does not judge or rank car manufacturers.
 
-**Status:** version 1.1: all core phases and the first upgrade (trust checks) are done. One-page summary: [docs/write_up.md](docs/write_up.md).
+**Status:** version 1.2: all core phases and two upgrades (trust checks, smarter detection) are done. One-page summary: [docs/write_up.md](docs/write_up.md).
 What happened in each phase: [docs/progress_log.md](docs/progress_log.md).
 
 | Home | One warning with its evidence |
@@ -77,7 +77,7 @@ flowchart LR
     B --> C[Text embeddings]
     C --> D[Issues: complaints<br/>about the same failure]
     D --> E[Monthly counts<br/>per vehicle]
-    E --> F[Learned ranking<br/>20 warnings a month]
+    E --> F[20 warnings a month:<br/>15 learned ranking, 5 fast growth,<br/>none on known problems]
     F --> G[Backtest against<br/>real recalls]
     F --> H[data/artifacts]
     G --> H
@@ -86,47 +86,53 @@ flowchart LR
 ```
 
 ## Results
-Test period: 1,420 recalls dated 2022-2025. Every method raises the same 20 warnings a month; all
-settings were fixed on 2017-2021 before the test period was scored.
+Test: 1,420 recalls dated 2022-2025, replayed month by month. Every method raises 20 warnings a month. **Only warnings about
+problems that were not yet officially known count.**
 
-| Method | Warnings that proved right | Recalls caught | New warnings only: right | New warnings only: caught |
-|---|---|---|---|---|
-| Random warnings on issues | 19.6% | 8.7% | 11.1% | 4.0% |
-| Best simple baseline (Poisson test on the official component) | 23.0% | 11.4% | 13.5% | 5.8% |
-| **Main method: issues + learned ranking** | **28.2%** (25.3-31.1) | **14.5%** (12.6-16.2) | **17.6%** (14.8-20.5) | **7.3%** (5.9-8.6) |
-| Official component + learned ranking | 29.0% | 15.4% | 20.6% | 8.2% |
+| Method | Warnings that proved right | Recalls caught |
+|---|---|---|
+| Random warnings | 11.8% | 5.4% |
+| Simple method (Poisson test) | 12.5% | 7.7% |
+| Version 1: learned ranking only | 17.6% | 7.3% |
+| **Version 2 (current): skips known problems, 5 places for fast growth** | **16.6%** (14.3-19.0) | **8.9%** (7.5-10.4) |
+| Official component labels, same ranking | 21.5% | 11.0% |
 
 ![Results of all methods with 95% ranges](docs/screenshots/results.png)
 
+**What version 2 improved**
+
+| | Version 1 | Version 2 |
+|---|---|---|
+| Recalls caught by new warnings | 7.3% | 8.9% |
+| Artificial new defects found | 31% | 92% |
+| Warnings a month needed to catch the same 7.3% of recalls | 20 | 14 |
+| False alarms a month at that level | 14 | 11 |
+
 **What this means, including what did not work**
-- **A third of the warnings repeat known problems:** a recall or investigation on the same vehicle and component
-  already existed in the year before. "New warnings only" leaves them out. This view was added after the test
-  period had been scored; no method was changed.
-- **On new warnings the lead over simple methods may be chance:** +1.5 points over the Poisson test and +1.3 over the
-  count rule, p = 0.20 and 0.31 after correcting for several comparisons. The lead over random warnings is real.
-- On all warnings the main method beats every simple baseline (paired 95% range against the best: +1.3 to +4.8 points).
-- **The learned ranking helps, the grouping by meaning does not** catch more recalls: official labels
-  with the same ranking do as well.
-- **"Caught" means same vehicle and component, not the same failure.** Of 50 early warnings read one by
-  one, 38% were about the failure of the recall, 14% were related and 48% were not. For the same
-  failure, the share of recalls caught is therefore nearer 5 to 8%.
-- It works better for recalls influenced by the safety regulator (42% caught) than by manufacturers (11%),
-  which mostly start from warranty data that no complaint shows.
-- Details, charts and error analysis: [notebooks/05_error_analysis.ipynb](notebooks/05_error_analysis.ipynb).
+- **It is modest.** Five in six warnings are false alarms. Most recalls start from data that only manufacturers have.
+- **The lead over random warnings is real; the lead over the simple method may be chance** (+1.2 points, p = 0.27 after correction).
+- **Grouping complaints by meaning does not catch more recalls.** The official component labels with the same ranking do better
+  (+2.0 points). The groups are kept because they say *what* is wrong, not only which part.
+- **The gain in recalls comes from skipping known problems.** The 5 places for fast growth find artificial defects, but with real recalls they
+  prove right no more often than random warnings (12%). They are an insurance against new problems, not a better score.
+- **More complex detectors did not help:** corrections for cars on the road and for seasons, negative binomial, pooling and change points
+  were no better than the simple growth test on 2017-2021.
+- **Grouping again every quarter** found 234 new kinds of failures (for example sudden braking without reason, 2022), but not more recalls (8.7%).
+- **"Caught" means same vehicle and component, not the same failure.** Of 50 early warnings of version 1 read one by
+  one, 38% were about the failure of the recall, 14% were related and 48% were not.
+- **The test is not fully blind any more:** the settings were chosen on 2017-2021, but the ideas for version 2 came from looking at later years.
 
-### Is it luck? The trust checks
-The method was not changed for these tests.
+All numbers: [notebooks/07_smarter_detection.ipynb](notebooks/07_smarter_detection.ipynb). Version 1 with known problems included (28% right,
+14.5% caught): [notebooks/05_error_analysis.ipynb](notebooks/05_error_analysis.ipynb).
 
+### Is it luck? The trust checks of version 1
 | Question | Answer |
 |---|---|
 | Other settings? | Ahead of the best simple method in 14 of 16 variants, clearly in 11. Not with 50 warnings a month, or when 5 complaints are required. |
 | Other years? | Ahead of random in every year from 2018 to 2026. Behind the Poisson test in 2021 and 2024. |
 | Investigations instead of recalls? | 44% of 124 caught, but random warnings on the same issues catch 37%: no clear difference. |
-| Does it find a planted defect? | **Only 26%** of artificial defects with 5 extra complaints a month. A plain growth test finds 96%. |
+| Does it find a planted defect? | Only 26% of artificial defects with 5 extra complaints a month. This led to version 2. |
 | Where is it blind? | None of the 676 recalls with fewer than 3 complaints in the year before was caught; 65% with 30 or more. |
-
-**In one line:** the result is better than luck and fairly stable, but the ranking has learned *which cars and parts usually get
-recalled* and overlooks clear new problems. Combining it with the growth test is the obvious next step.
 
 Limits and what it must not be used for: [model card](docs/model_card.md) and [data sheet](docs/data_sheet.md).
 All checks with numbers: [notebooks/06_trust_checks.ipynb](notebooks/06_trust_checks.ipynb).
@@ -150,7 +156,7 @@ To run only the tests, the much smaller `requirements-test.txt` is enough. GitHu
 1. Download from `https://static.nhtsa.gov/odi/ffdd/` into `data/raw/` and unzip:
    `cmpl/FLAT_CMPL.zip`, `rcl/FLAT_RCL_PRE_2010.zip`, `rcl/FLAT_RCL_POST_2010.zip`, `inv/FLAT_INV.zip`
    (406 MB zipped, 2.4 GB unzipped; this project used the files of 2026-12-12).
-2. `python pipelines/run_all.py` rebuilds everything (about 40 minutes with an NVIDIA GPU), or run the stages
+2. `python pipelines/run_all.py` rebuilds everything (about an hour with an NVIDIA GPU), or run the stages
    one by one:
 
 | Stage | Command | Writes |
@@ -161,7 +167,8 @@ To run only the tests, the much smaller `requirements-test.txt` is enough. GitHu
 | 4 Alerts | `python pipelines/run_detection.py` | `data/processed/` |
 | 5 Evaluation | `python pipelines/run_evaluation.py` | `data/processed/`, MLflow |
 | 6 Trust checks | `python pipelines/run_trust.py`, `python pipelines/run_label_check.py` | `data/processed/trust/` |
-| 7 Dashboard files | `python pipelines/run_export.py` | `data/artifacts/` |
+| 7 Smarter detection | `python pipelines/run_smarter.py`, `python pipelines/run_refit.py` | `data/processed/smarter/` |
+| 8 Dashboard files | `python pipelines/run_export.py` | `data/artifacts/` |
 
 Data sources, columns and why each is kept: [docs/data_dictionary.md](docs/data_dictionary.md).
 

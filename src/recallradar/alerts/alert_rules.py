@@ -62,3 +62,49 @@ def alert_table(series: SeriesSet, raised: np.ndarray, score: np.ndarray) -> pd.
     out["count"], out["severe"] = series.counts[s, t], series.severe[s, t]
     out["score"] = score[s, t]
     return out.sort_values(["alert_date", "series_id"]).reset_index(drop=True)
+
+
+def passes_fdr(score: np.ndarray, tested: np.ndarray, rate: float = 0.10) -> np.ndarray:
+    """Benjamini-Hochberg per month. Thousands of series are tested every month, so some look abnormal by accident.
+    score: -log10 of a p-value. Of the series that pass, about `rate` are expected to be accidents."""
+    out = np.zeros(score.shape, dtype=bool)
+    for t in range(score.shape[1]):
+        s = np.flatnonzero(tested[:, t] & np.isfinite(score[:, t]))
+        if len(s) == 0:
+            continue
+        order = s[np.argsort(-score[s, t], kind="stable")]
+        ok = 10.0 ** -score[order, t] <= rate * np.arange(1, len(order) + 1) / len(order)
+        if ok.any():
+            out[order[:np.flatnonzero(ok).max() + 1], t] = True
+    return out
+
+
+def shared_alerts(lists: list[tuple[np.ndarray, np.ndarray, int]], cooldown: int = 12, group: np.ndarray | None = None) -> np.ndarray:
+    """Monthly places shared between several rankings. lists: (score, eligible, places), filled in this order.
+
+    Places that a list cannot fill go to the last list. Returns 0 for no alert, otherwise the number of the list (1, 2, ...)."""
+    score = lists[0][0]
+    group = np.arange(len(score)) if group is None else group
+    quiet_until, out = np.zeros(group.max() + 1, dtype=int), np.zeros(score.shape, dtype=np.int8)
+    for t in range(score.shape[1]):
+        left = sum(places for _, _, places in lists)
+        for number, (s, eligible, places) in enumerate(lists, 1):
+            places = left if number == len(lists) else places
+            ok = np.flatnonzero(eligible[:, t] & np.isfinite(s[:, t]) & (t >= quiet_until[group]))
+            ok = ok[np.argsort(-s[ok, t], kind="stable")]
+            ok = ok[np.sort(np.unique(group[ok], return_index=True)[1])][:places]
+            out[ok, t] = number
+            quiet_until[group[ok]] = t + 1 + cooldown
+            left -= len(ok)
+    return out
+
+
+def known_problem(series: SeriesSet, events: pd.DataFrame, months: int = 12) -> np.ndarray:
+    """True where a recall or investigation on the same vehicle and component was announced in the `months` before the
+    alert date (the day after the month). Announcements are public, so this uses nothing from the future."""
+    out = np.zeros(series.counts.shape, dtype=bool)
+    e = events[["series_id", "event_date"]].drop_duplicates()
+    for s, j in zip(e["series_id"].to_numpy(), series.months.get_indexer(e["event_date"].dt.to_period("M"))):
+        if j >= 0:
+            out[s, j:j + months] = True
+    return out

@@ -7,7 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import streamlit as st
 
 from app.components.cards import footer, page
-from app.components.data_access import alerts, hit_rates, table, title_case
+from app.components.data_access import alerts, table, title_case
+from app.components.upgrade import hit_rates
 
 page("Warnings", "warning")
 a, rates = alerts(), hit_rates()
@@ -17,8 +18,6 @@ show = st.segmented_control(
     "Show", ["Open", "Confirmed", "Not confirmed", "All"], default="Open",
     help="Open: raised in the last 12 months, outcome unknown. Confirmed: a recall or investigation on the same vehicle and component "
          "followed within 12 months.") or "All"
-fresh = st.toggle("Only warnings without an official step in the year before", value=True,
-                  help="Hides warnings where a recall or investigation on the same vehicle and component already existed.")
 c = st.columns(4)
 make = c[0].selectbox("Make", ["All", *sorted(a["make"].unique())], format_func=title_case)
 pool = a if make == "All" else a[a["make"] == make]
@@ -29,16 +28,15 @@ component = c[3].selectbox("Component", ["All", *sorted(a["component_group"].uni
 view = a if show == "All" else a[a["status"] == show.lower()]
 for column, value in (("make", make), ("model", model), ("years", years), ("component_group", component)):
     view = view if value == "All" else view[view[column] == value]
-view = view[view["earlier_step"].isna()] if fresh else view
 view = view.sort_values(["severity_score", "alert_date"], ascending=False).reset_index(drop=True)
 
 if view.empty:
     st.info("No warning fits these filters. Try another make, or show all warnings.", icon=":material/search_off:")
 else:
-    st.caption(f"{len(view):,} warnings, most severe first. Tick a row to see the evidence. In 2022-2025, a recall or investigation "
-               f"followed {rates[False]:.0%} of the new warnings and {rates[True]:.0%} of those where an official step already existed.")
-    columns = ["vehicle", "component_group", "severity_score", "issue", "alert_date", "complaints_3m", "severe_12m"]
-    columns += [] if fresh else ["earlier_step"]
+    st.caption(f"{len(view):,} warnings, most severe first. Tick a row to see the evidence. No warning is raised when a recall or investigation on the "
+               f"same vehicle and component was announced in the year before. In 2022-2025 an official step followed {rates['ranking']:.0%} of the "
+               f"warnings from the ranking and {rates['fast growth']:.0%} of those for fast growth.")
+    columns = ["vehicle", "component_group", "severity_score", "issue", "alert_date", "complaints_3m", "severe_12m", "reason"]
     columns += ["status"] if show == "All" else []
     event = st.dataframe(
         view[columns],
@@ -54,7 +52,8 @@ else:
             "severity_score": st.column_config.ProgressColumn(
                 "Severity", min_value=0, max_value=100, format="%.0f",
                 help="0-100 from the share of severe complaints, volume and growth. It says how serious, not how likely a recall is."),
-            "earlier_step": st.column_config.DateColumn("Official step before", format="MMM YYYY"),
+            "reason": st.column_config.TextColumn("Raised by", help="Ranking: this kind of signal was often followed by a recall. Fast growth: one of the "
+                                                                    "5 fastest growing problems of the month."),
             "status": "Status"})
     if event.selection.rows:
         st.session_state["alert_id"] = view.loc[event.selection.rows[0], "alert_id"]

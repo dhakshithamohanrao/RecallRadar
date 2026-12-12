@@ -26,6 +26,7 @@ class Alert(BaseModel):
     keywords: list[str] = Field(description="Typical words in the complaints")
     raised: date
     status: Status = Field(description="open: raised in the last 12 months, outcome unknown")
+    reason: Literal["ranking", "fast growth"] = Field(description="Why it was raised: rank by the learned model, or one of the fastest growing problems")
     earlier_official_step: date | None = Field(
         description="Latest recall or investigation on the same vehicle and component in the year before. "
                     "If set, the warning may repeat a known problem.")

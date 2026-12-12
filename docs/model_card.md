@@ -1,16 +1,19 @@
 # Model card
 
-RecallRadar, version 1.1, December 2026. The data: [data_sheet.md](data_sheet.md).
+RecallRadar, version 1.2, December 2026. The data: [data_sheet.md](data_sheet.md).
 
 ## What it does
 Every month it raises 20 warnings: "owners of this car report this failure unusually often, and in the past such
 signals were followed by a recall or an investigation".
+15 places go to the learned ranking, 5 to the fastest growing problems. No warning is raised where a recall or investigation on the
+same vehicle and component was announced in the 12 months before.
 
 | Part | What it is | Learned from |
 |---|---|---|
 | Text embeddings | `all-MiniLM-L6-v2`, ready-made, not changed | - |
 | Issues | UMAP and HDBSCAN group complaints about the same failure; 595 issues are watched | Complaints 2014-2021 |
 | Ranking | LightGBM, 250 small trees, 14 features (counts, growth, severity, component, vehicle age) | Every year only from earlier years |
+| Growth test | Poisson test of the last 3 months against the 12 before | - |
 | Severity score | A fixed formula, not learned | - |
 | Component classifier | TF-IDF and logistic regression; only compared, not used for warnings | 200,000 complaints 2014-2021 |
 
@@ -25,19 +28,21 @@ list as a starting point for what to read first.
 - replacing the official recall search of [NHTSA](https://www.nhtsa.gov/recalls).
 
 ## How good it is
-Replay of 2022-2025, 1,420 recalls, 960 warnings per method. Ranges are 95% intervals.
+Replay of 2022-2025, 1,420 recalls, 960 warnings per method. Only warnings on problems without an official step count. Ranges are 95% intervals.
 
-| | Main method | Best simple method | Random |
-|---|---|---|---|
-| Recalls caught before the recall | 14.5% (12.6-16.2) | 11.4% | 8.7% |
-| Warnings that proved right | 28.2% (25.3-31.1) | 23.0% | 19.6% |
-| Recalls caught, new warnings only | 7.3% (5.9-8.6) | 6.0% | 4.0% |
-| Investigations caught (124) | 44% (35-52) | 34% | 37% |
+| | Version 2 (current) | Version 1 | Simple method | Random |
+|---|---|---|---|---|
+| Recalls caught before the recall | 8.9% (7.5-10.4) | 7.3% (5.9-8.6) | 7.7% | 5.4% |
+| Warnings that proved right | 16.6% (14.3-19.0) | 17.6% (14.8-20.5) | 12.5% | 11.8% |
+| Planted defects found (216) | 92% (88-95) | 31% (25-37) | - | - |
 
-"Caught" means a warning on the same vehicle and component in the 12 months before. In 50 cases read one by one,
+Version 2 is ahead of version 1 and of random (p below 0.001, Holm correction). Ahead of the simple method by 1.2 points, which **may be chance**
+(p = 0.27). Official component labels with the same ranking catch more (11.0%, p = 0.05). The settings were chosen on 2017-2021, but the ideas came from tests that had already used the later years.
+
+"Caught" means a warning on the same vehicle and component in the 12 months before. In 50 cases of version 1 read one by one,
 only 38% of the warnings were about the failure that was recalled.
 
-## Are the results luck?
+## Are the results luck? (checks of version 1)
 | Check | Result |
 |---|---|
 | **Settings** (16 variants) | Ahead of the best simple method in 14, clearly (range above zero) in 11. **Not ahead** with 50 warnings a month or when 5 complaints are required. |
@@ -47,17 +52,16 @@ only 38% of the warnings were about the failure that was recalled.
 | **Official component labels with the same ranking** | No difference on recalls (p = 0.47). |
 
 ## Failure modes
-1. **It overlooks clear new problems.** Artificial defects were planted on quiet issues: 5 extra complaints a month for 6
-   months. The ranking found 26% of them within a year, random warnings 41%, a plain growth test on the same issues 96%. The ranking has learned which
-   kinds of cars and parts usually get recalled, and gives little weight to growth. Taking the growth features out
-   changes almost nothing (-0.3 points).
+1. **Most warnings are false alarms:** five in six. The 5 growth places find artificial defects (5 extra complaints a month for 6 months),
+   but with real recalls only 12% of them prove right, as many as random warnings. The ranking alone has learned which kinds of cars and
+   parts usually get recalled, and gives little weight to growth.
 2. **It is blind where nobody complains.** Not one of the 676 recalls with fewer than 3 complaints in the year before was caught. With
    30 or more complaints it was 65%.
 3. **It is blind for parts owners cannot judge:** seats and wheels 0%, seat belts 2%, suspension 2%.
-4. **It repeats known problems.** A third of the warnings concern a vehicle and component with a recall or investigation in
-   the year before.
-5. **New kinds of failures need a refit.** Issues were learned until 2021. The share of complaints that fits no issue
-   grew from 11% in 2022 to 17% in 2026.
+4. **It is silent about known problems.** A second, different failure on a vehicle and component with a recent recall gets no warning for a year.
+5. **New kinds of failures have no group.** Issues were learned until 2021. The share of complaints that fits no issue
+   grew from 11% in 2022 to 17% in 2026. Grouping again every quarter lowers it to 10% and found 234 new kinds of failures, but did not
+   catch more recalls (8.7%), so it is not used for the warnings.
 
 ## Fairness
 Makes with more complaints get more warnings, almost in proportion (rank correlation 0.94). Per 1,000 complaints, the makes with the

@@ -53,7 +53,11 @@ def build_monitor(complaints: pd.DataFrame, cfg: dict, tag: str = "") -> Monitor
     main = issues.sort_values("seed_size", ascending=False).drop_duplicates("family")
     monitored = main.assign(issue_id=main["family"]).drop(columns="family").reset_index(drop=True)
     log.info("%d issues: %d only recall talk, the rest joined into %d", len(family), len(drop), len(monitored))
+    return monitor_issues(use, monitored, assigned, cfg)
 
+
+def monitor_issues(use: pd.DataFrame, monitored: pd.DataFrame, assigned: pd.DataFrame, cfg: dict) -> Monitor:
+    """Monthly series of the given issues. use: usable complaints; assigned: their final issue."""
     use = use.assign(issue_id=use["odi_no"].map(assigned.set_index("odi_no")["issue_id"]))
     series = build_series(use[use["issue_id"].isin(monitored["issue_id"])], "issue_id", cfg)
     keep = series.counts.sum(axis=1) >= cfg["detection"]["min_recent"]

@@ -8,7 +8,12 @@ import time
 import numpy as np
 import pandas as pd
 
-from recallradar.alerts.alert_rules import alert_table, top_alerts
+from recallradar.alerts.alert_rules import (
+    alert_table,
+    known_problem,
+    shared_alerts,
+    top_alerts,
+)
 from recallradar.alerts.risk_model import FeatureBuilder, walk_forward_scores
 from recallradar.alerts.severity import severity_score
 from recallradar.evaluation.data import event_pairs, load_tables
@@ -21,7 +26,7 @@ from recallradar.utils.paths import resolve
 log = get_logger("run_detection")
 
 
-def score_monitor(series, vehicle, tables: dict, cfg: dict, history: bool = False, drop: tuple = ()):
+def score_monitor(series, vehicle, tables: dict, cfg: dict, history: bool = False, drop: tuple = (), born=None):
     """Learned risk per series and month, walk-forward. Labels: a recall or investigation on the
     same vehicle and component within 12 months. `history` adds known investigations and recalls."""
     rec, events = event_pairs(tables, series.keys, cfg)
@@ -29,14 +34,31 @@ def score_monitor(series, vehicle, tables: dict, cfg: dict, history: bool = Fals
     builder = FeatureBuilder(series, vehicle, rec, inv)
     years = range(cfg["detection"]["first_year"], series.months[-1].year + 1)
     scores, models = walk_forward_scores(builder, series, lambda d: events[events["event_date"] < d], years,
-                                         cfg["detection"]["min_recent"], history, cfg["seed"], drop)
+                                         cfg["detection"]["min_recent"], history, cfg["seed"], drop, born)
     return scores, builder, models
 
 
 def raise_alerts(series, scores: np.ndarray, builder, cfg: dict) -> pd.DataFrame:
+    """Version 1 of the method: one ranking fills all places. Still used to compare methods."""
     d = cfg["detection"]
     raised = top_alerts(scores, builder.recent >= d["min_recent"], cfg["evaluation"]["alerts_per_month"],
                         d["cooldown_months"], series.group)
+    return describe(series, raised, scores, builder)
+
+
+def raise_combined_alerts(series, scores: np.ndarray, builder, events: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """Version 2: some places for the fastest growing problems, the rest for the ranking, none for known problems."""
+    d, growth = cfg["detection"], window_poisson_score(series.counts, 3)
+    ok = (builder.recent >= d["min_recent"]) & ~known_problem(series, events, d["skip_known_months"])
+    ok[:, :series.months.get_loc(pd.Period(f"{d['first_year']}-01", "M"))] = False
+    raised = shared_alerts([(growth, ok, d["growth_places"]), (scores, ok, cfg["evaluation"]["alerts_per_month"] - d["growth_places"])],
+                           d["cooldown_months"], series.group)
+    alerts = describe(series, raised > 0, np.nan_to_num(scores), builder)
+    t = series.months.get_indexer(pd.PeriodIndex(alerts["alert_month"], freq="M"))
+    return alerts.assign(reason=np.where(raised[alerts["series_id"], t] == 1, "fast growth", "ranking"))
+
+
+def describe(series, raised: np.ndarray, scores: np.ndarray, builder) -> pd.DataFrame:
     alerts = alert_table(series, raised, scores).rename(columns={"score": "risk"})
     s, t = alerts["series_id"].to_numpy(), series.months.get_indexer(pd.PeriodIndex(alerts["alert_month"], freq="M"))
     for col in ("complaints_3m", "complaints_12m", "severe_12m", "growth", "lift_vs_other_vehicles", "vehicles_with_issue"):
@@ -63,7 +85,7 @@ def main() -> None:
     monitor = build_monitor(tables["complaints"], cfg)
     log.info("%s series over %d months", f"{len(monitor.series.keys):,}", len(monitor.series.months))
     scores, builder, models = score_monitor(monitor.series, monitor.vehicle, tables, cfg)
-    alerts = raise_alerts(monitor.series, scores, builder, cfg)
+    alerts = raise_combined_alerts(monitor.series, scores, builder, event_pairs(tables, monitor.series.keys, cfg)[1], cfg)
     alerts = alerts.merge(monitor.issues[["issue_id", "keywords"]], on="issue_id").sort_values(["alert_date", "risk"], ascending=[True, False])
     alerts.insert(0, "alert_id", [f"A{i:05d}" for i in range(1, len(alerts) + 1)])
     pool = pool_alerts(monitor, cfg)

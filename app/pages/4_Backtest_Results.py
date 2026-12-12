@@ -10,51 +10,51 @@ import streamlit as st
 from app.components.cards import NO_BAR, footer, metrics, page
 from app.components.charts import by_component, lead_histogram, methods
 from app.components.data_access import meta, table, title_case
+from app.components.upgrade import CURRENT, test_results
 
-MAIN = "Issues + learned ranking (main method)"
 STARTED_BY = {"MFR": "Manufacturer", "ODI": "Regulator, defects office", "OVSC": "Regulator, standards office"}
 
 page("Backtest", "fact_check")
 start, end = meta()["test_period"]
-r = table("results")
-r = r[r["period"] == "test"].reset_index(drop=True)
+r = test_results()
 b = table("backtest")
 b = b[b["recall_date"].between(start, end)].copy()
-main = r.set_index("method").loc[MAIN]
+main = r.set_index("method").loc[CURRENT]
 
 st.title("Backtest results")
 st.markdown("The system was replayed month by month over 2022-2025 and only ever saw what was known at the time. Every method raised the "
             "same 20 warnings a month. All settings were fixed on 2017-2021 beforehand.")
 metrics([("Recalls tested", f"{len(b):,}", "Vehicle recalls of the 25 makes, dated 2022-2025"),
          ("Caught early", f"{(b['outcome'] == 'early').sum()}", "A warning on the same vehicle and component in the 12 months before"),
-         ("Warned too late", f"{(b['outcome'] == 'late').sum()}", "The first warning came after the recall"),
          ("Missed", f"{(b['outcome'] == 'missed').sum():,}", "No warning at all"),
          ("False alarms", f"{1 - main.precision:.0%}", "Warnings without a recall or investigation within 12 months")])
 
-st.subheader("Compared with simpler methods")
-only_new = st.toggle("Count only new warnings", help="Leaves out warnings where a recall or investigation on the same vehicle and component "
-                                                   "already existed in the year before.")
-pre = "new_" if only_new else ""
+st.subheader("Compared with other methods")
 tab1, tab2, tab3 = st.tabs(["Recalls caught", "Warnings that proved right", "Table"])
-tab1.plotly_chart(methods(r, f"{pre}coverage", MAIN), width="stretch", config=NO_BAR)
-tab2.plotly_chart(methods(r, f"{pre}precision", MAIN), width="stretch", config=NO_BAR)
+tab1.plotly_chart(methods(r, "coverage", CURRENT), width="stretch", config=NO_BAR)
+tab2.plotly_chart(methods(r, "precision", CURRENT), width="stretch", config=NO_BAR)
 with tab3:
-    shares = ["precision", "coverage", "coverage_detectable", "new_precision", "new_coverage"]
-    t = (100 * r[shares]).assign(method=r["method"], lead=r["median_lead_weeks"])
-    labels = dict(zip(shares, ("Proved right", "Recalls caught", "Detectable recalls caught", "New: proved right", "New: recalls caught")))
-    st.dataframe(t[["method", *shares, "lead"]], hide_index=True, width="stretch",
-                 column_config={"method": st.column_config.TextColumn("Method", width="large"),
-                                **{k: st.column_config.NumberColumn(v, format="%.1f%%") for k, v in labels.items()},
+    st.dataframe((100 * r[["precision", "coverage"]]).assign(method=r["method"], warnings=r["new_warnings"], lead=r["lead_weeks"])[["method", "warnings", "precision", "coverage", "lead"]],
+                 hide_index=True, width="stretch",
+                 column_config={"method": st.column_config.TextColumn("Method", width="large"), "warnings": st.column_config.NumberColumn("New warnings", format="%.0f"),
+                                "precision": st.column_config.NumberColumn("Proved right", format="%.1f%%"),
+                                "coverage": st.column_config.NumberColumn("Recalls caught", format="%.1f%%"),
                                 "lead": st.column_config.NumberColumn("Median lead, weeks", format="%.0f")})
-    st.caption("Detectable recalls had at least 5 complaints on the same vehicle and component in the year before.")
-st.markdown("The learned ranking beats every simple method. Grouping complaints by meaning does **not** catch more recalls: the official "
-            "component labels with the same ranking do as well.")
-known = 1 - main.new_alerts / main.alerts
-st.warning(f"**Not every warning is news.** {known:.0%} of the warnings came when a recall or investigation on the same vehicle and component "
-           f"already existed. Counting only new warnings, {main.new_precision:.0%} proved right and {main.new_coverage:.1%} of recalls were caught. "
-           "The lead over the best simple method shrinks to about 1.5 points and may be chance. More tests: see Trust Checks.", icon=":material/history:")
-st.warning("**Same component is not same failure.** 50 caught recalls were read one by one: 38% of the warnings were about the recalled "
-           "failure, 14% were related and 48% were about something else. For the same failure, about 5 to 8% of recalls were caught. "
+st.caption("Only warnings about problems without a recall or investigation in the year before count. Version 1 spent a third of its places on "
+           "problems that were already known.")
+st.markdown("- Version 2 is clearly better than version 1 and than random warnings.\n- Its lead over the simple Poisson test may be chance.\n"
+            "- **Grouping complaints by meaning does not catch more recalls.** The official component labels with the same ranking catch more. The groups "
+            "are kept because they say what is wrong, not only which part.")
+old = table("results")
+old = old[old["period"] == "test"]
+with st.expander("All methods of version 1, known problems included"):
+    st.dataframe((100 * old[["precision", "coverage", "new_precision", "new_coverage"]]).assign(method=old["method"])[
+        ["method", "precision", "coverage", "new_precision", "new_coverage"]], hide_index=True, width="stretch",
+        column_config={"method": st.column_config.TextColumn("Method", width="large"),
+                       **{k: st.column_config.NumberColumn(v, format="%.1f%%") for k, v in
+                          (("precision", "Proved right"), ("coverage", "Recalls caught"), ("new_precision", "New: proved right"), ("new_coverage", "New: recalls caught"))}})
+st.warning("**Same component is not same failure.** 50 recalls caught by version 1 were read one by one: 38% of the warnings were about the recalled "
+           "failure, 14% were related and 48% were about something else. "
            "The reading was done by an AI assistant.", icon=":material/rule:")
 
 left, right = st.columns(2, gap="large")
@@ -75,7 +75,7 @@ with right:
 
 st.subheader("Every recall, including the misses")
 f1, f2 = st.columns([2, 3])
-outcome = f1.segmented_control("Outcome", ["missed", "late", "early"], default="missed", format_func=str.capitalize) or "missed"
+outcome = f1.segmented_control("Outcome", ["missed", "early"], default="missed", format_func=str.capitalize) or "missed"
 query = f2.text_input("Search in the recall text", placeholder="for example: steering")
 v = b[b["outcome"] == outcome]
 v = v[v["defect_text"].str.contains(query, case=False, regex=False)] if query else v
@@ -88,6 +88,6 @@ st.dataframe(
     column_config={"campaign": "Recall", "date": st.column_config.DateColumn("Date", format="D MMM YYYY"),
                    "vehicle": st.column_config.TextColumn("Vehicles", width="medium"),
                    "units": st.column_config.NumberColumn("Cars affected", format="localized"),
-                   "lead": st.column_config.NumberColumn("Lead, weeks", format="%.0f", help="Negative: the warning came after the recall"),
+                   "lead": st.column_config.NumberColumn("Lead, weeks", format="%.0f"),
                    "text": st.column_config.TextColumn("Defect", width="large")})
 footer()

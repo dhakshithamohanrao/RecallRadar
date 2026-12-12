@@ -9,7 +9,7 @@ from pathlib import Path
 from recallradar.utils.logger import get_logger
 
 STAGES = [["run_ingestion.py"], ["run_text.py"], ["run_clustering.py"], ["run_clustering.py", "--tfidf"], ["run_detection.py"],
-          ["run_evaluation.py"], ["run_trust.py"], ["run_label_check.py"], ["run_export.py"]]
+          ["run_evaluation.py"], ["run_trust.py"], ["run_label_check.py"], ["run_smarter.py"], ["run_refit.py"], ["run_export.py"]]
 
 
 log = get_logger("run_all")

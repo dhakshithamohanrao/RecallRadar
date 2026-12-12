@@ -1,35 +1,62 @@
-"""Is the result luck? Years, other settings, a second answer key, planted defects and blind spots."""
+"""Is the result luck? What version 2 improved, years, other settings, a second answer key, planted defects and blind spots."""
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+import pandas as pd
 import streamlit as st
 
 from app.components.cards import NO_BAR, footer, metrics, page
-from app.components.data_access import table
+from app.components.data_access import clean_keywords, table
 from app.components.trust_charts import leads, planted, years
+from app.components.upgrade import CURRENT, VERSION_1, publicity, test_results
 
 MAIN = "Main method"
 page("Trust checks", "verified")
 y, s, p, inv, vol, ab, lab = (table(f"trust_{n}") for n in ("by_year", "sensitivity", "planted", "investigations", "bias_volume", "ablation", "labels"))
 
 st.title("Can you trust the results?")
-st.markdown("One good test can be luck. So the system was tested again in several other ways. Nothing in the method was changed afterwards.")
-five = p[p["extra_per_month"] == 5].set_index("method")["found"]
+st.markdown("One good test can be luck. So the system was tested again in several other ways. These tests showed a weakness, and version 2 repairs it.")
+new, found, equal = test_results().set_index("method"), table("smarter_planted_test").set_index("mix")["planted_found"], table("smarter_equal_coverage").set_index("method")
 a = inv[inv["warnings"] == "all"].set_index("method")["caught"]
 few = vol[vol["complaints_before"].isin(["0", "1-2"])]
 metrics([("Settings where it leads", f"{(s['lead'] > 0).sum()} of {len(s)}", "Ahead of the best simple method in recalls caught early"),
          ("Investigations caught", f"{a[MAIN]:.0%}", f"Random warnings on the same issues: {a['Random: issues']:.0%}"),
-         ("Planted defects found", f"{five[MAIN]:.0%}", f"Artificial defects with 5 extra complaints a month. A plain growth test finds {five['Issues + growth']:.0%}"),
-         ("Caught, few complaints", f"{(few['caught'] * few['recalls']).sum():.0f} of {few['recalls'].sum()}", "Recalls with fewer than 3 complaints in the year before")])
+         ("Planted defects found", f"{found[CURRENT]:.0%}", f"Artificial defects with 5 extra complaints a month. Version 1 found {found[VERSION_1]:.0%}."),
+         ("Without complaints", f"{(few['caught'] * few['recalls']).sum():.0f} of {few['recalls'].sum()}", "Caught recalls among those with fewer than 3 complaints in the year before")])
 st.markdown(f"""
 - :material/check_circle: **Not just luck:** it beats random warnings in every year and in every setting.
 - :material/help: **The lead over simple methods is small.** It disappears in some settings, and for new warnings alone it may be chance.
-- :material/cancel: **It has a real weakness:** it overlooks clear new problems. A plain growth test finds
-  {five['Issues + growth']:.0%} of the planted defects, the main method only {five[MAIN]:.0%}.
+- :material/build: **Repaired in version 2:** version 1 overlooked clear new problems. It found only {found[VERSION_1]:.0%} of the planted
+  defects, version 2 finds {found[CURRENT]:.0%}.
+- :material/cancel: **Still a weakness:** where nobody complains, no warning is possible.
 """)
 
+st.subheader("What version 2 improved")
+st.dataframe({"What": ["Recalls caught by new warnings", "Planted defects found", "Warnings a month needed to catch the same recalls", "False alarms a month at that level"],
+              "Version 1": [f"{new.loc[VERSION_1, 'coverage']:.1%}", f"{found[VERSION_1]:.0%}", f"{equal.loc[VERSION_1, 'warnings_per_month']:.0f}",
+                            f"{equal.loc[VERSION_1, 'false_alarms_per_month']:.0f}"],
+              "Version 2": [f"{new.loc[CURRENT, 'coverage']:.1%}", f"{found[CURRENT]:.0%}", f"{equal.loc[CURRENT, 'warnings_per_month']:.0f}",
+                            f"{equal.loc[CURRENT, 'false_alarms_per_month']:.0f}"]}, hide_index=True, width="stretch")
+st.markdown("Version 2 raises no warning where a recall or investigation was announced in the year before, and keeps 5 of the 20 monthly places for the fastest "
+            "growing problems. The number of places was chosen on 2017-2021. The idea came from the tests below, which had already used the later years, so this test is "
+            "a little less strict than the first one. **The share of warnings that prove right did not improve:** about five in six are still false alarms. The 5 places "
+            "for fast growth find planted defects, but with real recalls they prove right no more often than random warnings.")
+
+fresh, refit = table("smarter_new_issues"), table("smarter_refit").set_index("method")
+once, often = refit.iloc[0], refit.iloc[1]
+st.subheader("Does it help to group the complaints again every quarter?")
+st.markdown(f"**It finds new kinds of failures, but not more recalls.** Every quarter the complaints of the four years before were grouped again. {len(fresh)} new kinds "
+            f"of failures appeared, and in 2024 only {often['no_issue_2024']:.0%} of the complaints fitted no group instead of {once['no_issue_2024']:.0%}. The share of "
+            f"recalls caught stayed the same ({often['new_caught']:.1%} against {once['new_caught']:.1%}), so the warnings still use the groups of 2014-2021.")
+with st.expander("The 30 largest new kinds of failures"):
+    st.dataframe(fresh.head(30).assign(born=pd.to_datetime(fresh["born"]), keywords=fresh["keywords"].map(clean_keywords)), hide_index=True, width="stretch",
+                 column_config={"born": st.column_config.DateColumn("First found", format="MMM YYYY"), "component_group": "Component",
+                                "seed_size": st.column_config.NumberColumn("Complaints", help="In the group on the day it was found"),
+                                "keywords": st.column_config.TextColumn("Typical words", width="large")})
+
+st.header("The tests of version 1")
 st.subheader("Year by year")
 only_new = st.toggle("Count only new warnings", help="Leaves out warnings where a recall or investigation on the same vehicle and component "
                                                    "already existed in the year before.")
@@ -41,11 +68,20 @@ with left:
     st.subheader("Planted defects")
     st.plotly_chart(planted(p), width="stretch", config=NO_BAR)
     st.caption("216 artificial defects were added to quiet issues, each lasting 6 months. Shown is the share found within a year. The main method "
-               "has learned which cars and parts usually get recalled, so a new problem on an unusual part ranks low.")
+               "had learned which cars and parts usually get recalled, so a new problem on an unusual part ranked low. The comparison with version 2 above used "
+               "another random draw of defects.")
 with right:
     st.subheader("Other settings")
     st.plotly_chart(leads(s), width="stretch", config=NO_BAR)
     st.caption("Lead over the best simple method, in points of recalls caught, with 95% ranges. Right of the line: the main method is better.")
+
+st.subheader("Do recalls cause complaints?")
+pub = table("smarter_publicity")
+st.plotly_chart(publicity(pub), width="stretch", config=NO_BAR)
+after = pub[pub["month"].between(0, 4)]["relative"].mean() - 1
+st.caption(f"Complaints about the recalled car and component, compared with 4 to 12 months before, for {pub['recalls'].iloc[0]:,} recalls. Complaints that mention "
+           f"a recall letter are left out. They rise by about {pub[pub['month'].between(-3, -1)]['relative'].mean() - 1:.0%} in the three months before the announcement and by "
+           f"{after:.0%} just after it. So part of the complaints after a recall is an echo of the news, one more reason not to warn about known problems.")
 
 st.subheader("Blind without complaints")
 st.dataframe(vol.assign(caught=100 * vol["caught"])[["complaints_before", "recalls", "caught"]], hide_index=True, width="stretch",

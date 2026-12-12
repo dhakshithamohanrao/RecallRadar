@@ -22,6 +22,7 @@ from recallradar.utils.paths import resolve
 
 log = get_logger("run_export")
 TRUST = ("by_year", "sensitivity", "planted", "investigations", "bias_volume", "ablation", "labels")
+SMARTER = ("results", "planted_test", "equal_coverage", "refit", "new_issues", "publicity", "forecast", "detectors_dev")
 
 
 def main() -> None:
@@ -48,7 +49,8 @@ def main() -> None:
         "backtest": backtest_table(alerts, rec, pd.read_parquet(folder / "recall_outcomes.parquet"), tables["recalls"]),
         "events": events_table(tables["recalls"], tables["investigations"]),
         "results": pd.read_csv(folder / "results.csv"),
-        **{f"trust_{p.stem}": pd.read_csv(p, dtype={"value": str}) for p in sorted((folder / "trust").glob("*.csv")) if p.stem in TRUST}}, cfg)
+        **{f"trust_{p.stem}": pd.read_csv(p, dtype={"value": str}) for p in sorted((folder / "trust").glob("*.csv")) if p.stem in TRUST},
+        **{f"smarter_{p.stem}": pd.read_csv(p) for p in sorted((folder / "smarter").glob("*.csv")) if p.stem in SMARTER}}, cfg)
     meta = {"data_downloaded": "2026-12-12", "last_complaint": cfg["scope"]["received_to"], "complaints": len(tables["complaints"]),
             "recalls": int(tables["recalls"]["campaign_no"].nunique()), "issues": len(issues), "alerts": len(alerts),
             "test_period": [cfg["split"]["test_start"], cfg["split"]["test_end"]]}

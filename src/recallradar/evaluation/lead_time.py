@@ -49,4 +49,5 @@ def earlier_step(alerts: pd.DataFrame, events: pd.DataFrame, months: int = 12) -
     j = a.merge(events[["series_id", "event_date"]], on="series_id")
     j = j[(j["event_date"] <= j["alert_date"])
           & (j["event_date"] > j["alert_date"] - pd.DateOffset(months=months))]
-    return pd.Series(a["alert"].map(j.groupby("alert")["event_date"].max()).to_numpy(), index=alerts.index)
+    latest = j.groupby("alert")["event_date"].max().to_dict()            # a dict, because it may be empty
+    return pd.Series(pd.to_datetime([latest.get(i, pd.NaT) for i in a["alert"]]), index=alerts.index, dtype="datetime64[ns]")

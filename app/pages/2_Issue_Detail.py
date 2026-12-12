@@ -9,7 +9,8 @@ import streamlit as st
 
 from app.components.cards import NO_BAR, footer, metrics, page, status_badge
 from app.components.charts import trend
-from app.components.data_access import alerts, hit_rates, monthly, table, vehicle_events
+from app.components.data_access import alerts, monthly, table, vehicle_events
+from app.components.upgrade import hit_rates
 
 page("Issue", "query_stats")
 a = alerts().sort_values("alert_date", ascending=False).set_index("alert_id")
@@ -68,10 +69,10 @@ with right:
     if not after.empty:
         st.info("Same car and component, but it may concern another failure. Compare the texts.", icon=":material/compare_arrows:")
     st.subheader("Signals behind this warning")
-    rate, kind = hit_rates()[w["known"]], "with an earlier official step" if w["known"] else "without an earlier official step"
     st.markdown(f"- {w['complaints_3m']} similar complaints in three months\n"
                 f"- This failure's share of complaints is **{w['lift_vs_other_vehicles']:.1f} times** that of other cars\n"
                 f"- It shows up on **{int(w['vehicles_with_issue'])}** monitored vehicle groups at the same time\n"
-                f"- In 2022-2025, **{rate:.0%}** of warnings {kind} were followed by a recall or investigation within 12 months")
-    st.caption("The ranking relies mostly on the component, the age of the car and its total number of complaints.")
+                f"- In 2022-2025, **{hit_rates()[w['reason']]:.0%}** of such warnings were followed by a recall or investigation within 12 months")
+    st.caption("Raised by the ranking, which relies mostly on the component, the age of the car and its total number of complaints." if w["reason"] == "ranking"
+               else "Raised because it was one of the five fastest growing problems of the month. Such warnings find new problems, but fewer prove right.")
 footer()

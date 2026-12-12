@@ -40,6 +40,11 @@ clustering:                 # fitted on the dev period only
   merge_min_similarity: 0.80   # issues this similar describe one failure and are joined
   max_recall_talk: 0.60        # issues whose complaints mostly discuss a recall are not monitored
 
+refit:                      # new issues every quarter, see clustering/refit.py; fixed before any result was seen
+  first: "2022-01-01"       # the first catalogue is the one fitted on 2014-2021
+  window_years: 4           # long enough for rare failures, short enough for new ones to stand out
+  max_per_group: 20000
+
 series:
   year_bin: 4               # model years per series (2016 = 2016-2019), so counts are not too thin
   first_month: "2013-01"
@@ -50,6 +55,8 @@ detection:                  # fixed on dev (alerts 2017-2021) before the test pe
   expected_floor: 0.5
   min_recent: 3             # complaints in the last 3 months before a series can raise an alert
   cooldown_months: 12
+  growth_places: 5          # of the monthly warnings, for the fastest growing problems (chosen on 2017-2021 by run_smarter.py)
+  skip_known_months: 12     # no warning where a recall or investigation was announced in the months before
   first_year: 2017          # the ranking needs a few years of known outcomes to learn from
 
 evaluation:
