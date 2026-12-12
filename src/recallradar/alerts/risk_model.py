@@ -63,9 +63,11 @@ class FeatureBuilder:
             "months_since_investigation": months_since(series, investigations),
             "months_since_recall": months_since(series, recalls)}
 
-    def rows(self, s: np.ndarray, t: np.ndarray, history: bool = True) -> pd.DataFrame:
-        names = [n for n in self.arrays if history or n not in HISTORY]
-        return pd.DataFrame({n: self.arrays[n][s, t] for n in names}).assign(component=self.component[s])
+    def rows(self, s: np.ndarray, t: np.ndarray, history: bool = True, drop: tuple = ()) -> pd.DataFrame:
+        """`drop` names features to leave out, for the ablation study."""
+        names = [n for n in self.arrays if (history or n not in HISTORY) and n not in drop]
+        out = pd.DataFrame({n: self.arrays[n][s, t] for n in names})
+        return out if "component" in drop else out.assign(component=self.component[s])
 
 
 def label_months(series: SeriesSet, events: pd.DataFrame, window: int = 12) -> np.ndarray:
@@ -79,7 +81,7 @@ def label_months(series: SeriesSet, events: pd.DataFrame, window: int = 12) -> n
 
 
 def walk_forward_scores(builder: FeatureBuilder, series: SeriesSet, events_known_at, years: range, min_recent: int = 3,
-                        history: bool = True, seed: int = 42) -> tuple[np.ndarray, dict]:
+                        history: bool = True, seed: int = 42, drop: tuple = ()) -> tuple[np.ndarray, dict]:
     """(scores, models by year). `events_known_at(date)` returns the event-series pairs that could
     be known on that date. Months that do not qualify stay NaN."""
     from lightgbm import LGBMClassifier
@@ -93,9 +95,21 @@ def walk_forward_scores(builder: FeatureBuilder, series: SeriesSet, events_known
         train = (t_all >= 12) & (t_all <= last)
         model = LGBMClassifier(n_estimators=250, learning_rate=0.04, num_leaves=15, min_child_samples=200, subsample=0.8,
                                subsample_freq=1, colsample_bytree=0.7, reg_lambda=10, random_state=seed, verbose=-1)
-        model.fit(builder.rows(s_all[train], t_all[train], history), y[s_all[train], t_all[train]])
+        model.fit(builder.rows(s_all[train], t_all[train], history, drop), y[s_all[train], t_all[train]])
         use = month_year[t_all] == year
-        out[s_all[use], t_all[use]] = model.predict_proba(builder.rows(s_all[use], t_all[use], history))[:, 1]
+        out[s_all[use], t_all[use]] = model.predict_proba(builder.rows(s_all[use], t_all[use], history, drop))[:, 1]
         models[year] = model
         log.info("  %d: learned from %s past months, scored %s", year, f"{train.sum():,}", f"{use.sum():,}")
     return out, models
+
+
+def apply_models(builder: FeatureBuilder, series: SeriesSet, models: dict, min_recent: int = 3) -> np.ndarray:
+    """Score other counts with models that are already trained (for planted defects)."""
+    month_year = np.array([m.year for m in series.months])
+    out = np.full(series.counts.shape, np.nan, dtype=np.float32)
+    s, t = np.nonzero(builder.recent >= min_recent)
+    for year, model in models.items():
+        use = month_year[t] == year
+        if use.any():
+            out[s[use], t[use]] = model.predict_proba(builder.rows(s[use], t[use], False))[:, 1]
+    return out

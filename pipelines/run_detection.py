@@ -21,7 +21,7 @@ from recallradar.utils.paths import resolve
 log = get_logger("run_detection")
 
 
-def score_monitor(series, vehicle, tables: dict, cfg: dict, history: bool = False):
+def score_monitor(series, vehicle, tables: dict, cfg: dict, history: bool = False, drop: tuple = ()):
     """Learned risk per series and month, walk-forward. Labels: a recall or investigation on the
     same vehicle and component within 12 months. `history` adds known investigations and recalls."""
     rec, events = event_pairs(tables, series.keys, cfg)
@@ -29,7 +29,7 @@ def score_monitor(series, vehicle, tables: dict, cfg: dict, history: bool = Fals
     builder = FeatureBuilder(series, vehicle, rec, inv)
     years = range(cfg["detection"]["first_year"], series.months[-1].year + 1)
     scores, models = walk_forward_scores(builder, series, lambda d: events[events["event_date"] < d], years,
-                                         cfg["detection"]["min_recent"], history, cfg["seed"])
+                                         cfg["detection"]["min_recent"], history, cfg["seed"], drop)
     return scores, builder, models
 
 

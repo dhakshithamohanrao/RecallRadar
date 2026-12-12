@@ -25,6 +25,10 @@ best simple method reached 11.4%, random warnings 8.7%.
 - The expensive part, grouping by meaning, did not catch more recalls than the official component labels. It
   only makes the warnings easier to understand.
 
+**Is it luck?** It beats random warnings in every year from 2018 to 2026 and in all 16 tested settings. But for new warnings
+the lead over simple methods may be chance. And when artificial defects were planted in the data, the main method found only 26%
+of the clear ones, a plain growth test 96%: the ranking has learned which cars and parts usually get recalled, and overlooks new problems.
+
 **What I learned.** Most recalls start from data that only manufacturers have. Public complaints are a weak but
 real signal. Comparing against simple and random methods was worth more than any extra model: without it, "28% of
 warnings were right" would have sounded far better than it is.

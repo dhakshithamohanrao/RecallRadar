@@ -181,3 +181,25 @@ All choices below were made on dev alerts (2017-2021) only.
 - The host runs Python 3.14, development uses 3.12. GitHub now tests the dashboard on both.
 - Reading the live pages showed street addresses in about 30 of 7,099 complaint extracts. They are now masked.
 - Phase 9 (optional severity model and AI briefs) was not built; a simple severity score exists since phase 7.
+
+## Pro phase 1 - Trust and evaluation (2026-12-12)
+Goal: show whether the results are luck. No method or setting was changed. Code: `pipelines/run_trust.py`.
+
+| Step | Result |
+|---|---|
+| P1.1 Sensitivity | 16 variants: the lead over the best simple method is positive in 14 and clear in 11. **Conclusion: stable around the chosen budget, gone with 50 warnings a month or 5 required complaints.** |
+| P1.2 Confidence ranges | Every result has a 95% range; leads also when whole makes are drawn (all warnings: 0.7 to 5.2 points) |
+| P1.3 Ablation | Vehicle age and total complaints matter most (-2.0 points), then the component (-1.4). Growth (-0.3) and severity (-0.1) hardly. Without meaning-based issues: no loss. Without removing copies: +0.9 |
+| P1.4 Rolling origin | Nine yearly tests: above random every year, behind the Poisson test in 2021 and 2024 |
+| P1.5 Investigations | 44% of 124 caught (35-52), random on issues 37% |
+| P1.6 Labelled test set | 200 complaints read by the AI assistant, blind to NHTSA's component. **The two human readers are still missing**; `tools/label_complaints.py` is ready for them |
+| P1.7 Planted defects | 26% found by the main method, 96% by the growth test (5 extra complaints a month) |
+| P1.8 Significance | All warnings: clear lead. New warnings only: p = 0.20 and 0.31 after Holm correction |
+| P1.9 Coverage bias | Warnings follow complaints (rank correlation 0.94); the share of recalls caught does not (0.07) |
+| P1.10 | `docs/model_card.md`, `docs/data_sheet.md` |
+
+- The classifier looks better against the reader than against NHTSA's label: TF-IDF 77% instead of 73%, and NHTSA's own main component agrees
+  with the reader in only 78%. So part of its "errors" are unclear labels.
+- The planted defects were the most useful test. Real recalls could not show this weakness. First candidate for Pro phase 2: combine
+  the ranking with the growth test.
+- A crash in the first run: cars that only appear in recall letters had no total count when the letters were counted too.

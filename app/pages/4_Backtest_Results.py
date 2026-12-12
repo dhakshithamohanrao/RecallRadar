@@ -52,7 +52,7 @@ st.markdown("The learned ranking beats every simple method. Grouping complaints 
 known = 1 - main.new_alerts / main.alerts
 st.warning(f"**Not every warning is news.** {known:.0%} of the warnings came when a recall or investigation on the same vehicle and component "
            f"already existed. Counting only new warnings, {main.new_precision:.0%} proved right and {main.new_coverage:.1%} of recalls were caught. "
-           "The lead over the best simple method shrinks to about 1.5 points (95% range 0.1 to 2.9).", icon=":material/history:")
+           "The lead over the best simple method shrinks to about 1.5 points and may be chance. More tests: see Trust Checks.", icon=":material/history:")
 st.warning("**Same component is not same failure.** 50 caught recalls were read one by one: 38% of the warnings were about the recalled "
            "failure, 14% were related and 48% were about something else. For the same failure, about 5 to 8% of recalls were caught. "
            "The reading was done by an AI assistant.", icon=":material/rule:")

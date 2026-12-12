@@ -1,0 +1,201 @@
+nr,odi_no,component,failure
+1,11644394,Transmission and driveline,yes
+2,11656051,No component named,no
+3,11497060,Body and structure,yes
+4,11647031,Engine and cooling,yes
+5,11689453,Doors and latches,yes
+6,11646367,Engine and cooling,yes
+7,11665895,Brakes,yes
+8,11657818,Transmission and driveline,yes
+9,11604684,Transmission and driveline,yes
+10,11573868,Steering,yes
+11,11516634,Wheels and tires,yes
+12,11553336,Driver assistance,yes
+13,11560756,Engine and cooling,yes
+14,11488765,Doors and latches,yes
+15,11498427,Electrical system,yes
+16,11678284,Brakes,yes
+17,11446187,Fuel system,yes
+18,11450399,Steering,yes
+19,11610741,Steering,yes
+20,11626832,Engine and cooling,yes
+21,11615507,Fuel system,yes
+22,11452145,Transmission and driveline,yes
+23,11656319,Transmission and driveline,yes
+24,11496042,Steering,yes
+25,11551266,Transmission and driveline,yes
+26,11484210,Air bags,yes
+27,11678105,Driver assistance,yes
+28,11694385,Brakes,no
+29,11688781,Engine and cooling,yes
+30,11520322,Engine and cooling,yes
+31,11653062,Doors and latches,yes
+32,11668291,Engine and cooling,yes
+33,11489205,Steering,yes
+34,11539847,Doors and latches,yes
+35,11486063,Visibility and glass,yes
+36,11518873,Engine and cooling,yes
+37,11628424,Engine and cooling,yes
+38,11475252,Wheels and tires,yes
+39,11699713,Electrical system,yes
+40,11487378,Exterior lighting,yes
+41,11496889,Driver assistance,yes
+42,11680459,Engine and cooling,yes
+43,11548445,Engine and cooling,yes
+44,11527113,Steering,yes
+45,11510636,Electrical system,yes
+46,11653408,Air bags,yes
+47,11577864,Transmission and driveline,yes
+48,11643793,Electrical system,yes
+49,11457783,Fuel system,yes
+50,11668977,Fuel system,yes
+51,11537502,Engine and cooling,yes
+52,11477426,Brakes,yes
+53,11537274,Visibility and glass,yes
+54,11630576,Speed control,yes
+55,11585184,Electrical system,yes
+56,11547304,Engine and cooling,yes
+57,11691264,Engine and cooling,yes
+58,11638795,Engine and cooling,yes
+59,11703000,Transmission and driveline,yes
+60,11447287,Engine and cooling,yes
+61,11667451,Doors and latches,yes
+62,11607234,Brakes,yes
+63,11528294,Engine and cooling,yes
+64,11661090,Brakes,yes
+65,11538716,Fuel system,yes
+66,11651621,No component named,no
+67,11602826,Seats,yes
+68,11562878,Visibility and glass,yes
+69,11517937,Exterior lighting,yes
+70,11667049,Transmission and driveline,yes
+71,11447292,Driver assistance,yes
+72,11524981,Electrical system,yes
+73,11613913,Brakes,yes
+74,11483278,Seat belts,yes
+75,11492098,Engine and cooling,yes
+76,11531832,Electrical system,yes
+77,11573525,Engine and cooling,yes
+78,11619839,No component named,yes
+79,11705699,Transmission and driveline,yes
+80,11534084,Doors and latches,yes
+81,11533148,Engine and cooling,yes
+82,11612049,Brakes,yes
+83,11456719,Driver assistance,yes
+84,11626694,Engine and cooling,yes
+85,11672316,Engine and cooling,yes
+86,11706767,Transmission and driveline,yes
+87,11583996,Exterior lighting,yes
+88,11674163,Engine and cooling,yes
+89,11616035,Engine and cooling,yes
+90,11524364,Air bags,yes
+91,11571413,Engine and cooling,yes
+92,11592983,Engine and cooling,yes
+93,11486203,Transmission and driveline,yes
+94,11497313,Body and structure,yes
+95,11686497,Driver assistance,yes
+96,11686608,No component named,no
+97,11658900,Air bags,yes
+98,11587779,Speed control,yes
+99,11522189,Electrical system,yes
+100,11632406,Engine and cooling,yes
+101,11579930,Wheels and tires,yes
+102,11677364,Brakes,yes
+103,11661548,Electrical system,yes
+104,11616771,Steering,yes
+105,11601166,Brakes,yes
+106,11560432,Engine and cooling,yes
+107,11546887,Engine and cooling,yes
+108,11481726,Electrical system,yes
+109,11691463,Transmission and driveline,yes
+110,11681218,Transmission and driveline,yes
+111,11658404,Brakes,yes
+112,11696929,Engine and cooling,yes
+113,11680048,Brakes,yes
+114,11587494,Engine and cooling,yes
+115,11638685,Doors and latches,yes
+116,11619104,Engine and cooling,yes
+117,11617249,Engine and cooling,yes
+118,11517759,Transmission and driveline,yes
+119,11552786,Brakes,yes
+120,11672661,Steering,yes
+121,11662108,Body and structure,yes
+122,11544498,Brakes,yes
+123,11685845,Engine and cooling,yes
+124,11609892,Engine and cooling,yes
+125,11666756,Engine and cooling,yes
+126,11547739,Exterior lighting,yes
+127,11651670,Transmission and driveline,yes
+128,11526739,Engine and cooling,yes
+129,11484387,Electrical system,yes
+130,11546382,Transmission and driveline,yes
+131,11569880,Visibility and glass,yes
+132,11664774,Engine and cooling,yes
+133,11551691,Driver assistance,yes
+134,11547130,Steering,yes
+135,11676258,No component named,no
+136,11513096,Brakes,yes
+137,11622045,Electrical system,yes
+138,11703034,Electrical system,yes
+139,11696371,Doors and latches,yes
+140,11458514,Brakes,yes
+141,11459053,Electrical system,yes
+142,11486496,Transmission and driveline,yes
+143,11561939,Brakes,yes
+144,11479006,Transmission and driveline,yes
+145,11533718,Driver assistance,yes
+146,11690264,Driver assistance,yes
+147,11459299,Engine and cooling,yes
+148,11581209,Transmission and driveline,yes
+149,11610108,Body and structure,yes
+150,11466178,Engine and cooling,yes
+151,11663059,Brakes,yes
+152,11682547,Engine and cooling,yes
+153,11552255,Transmission and driveline,yes
+154,11448089,Transmission and driveline,yes
+155,11704060,Engine and cooling,yes
+156,11663325,Driver assistance,yes
+157,11481691,Steering,yes
+158,11655258,Suspension,yes
+159,11525572,Transmission and driveline,yes
+160,11481369,Air bags,yes
+161,11550458,Brakes,yes
+162,11620209,Speed control,yes
+163,11651317,Engine and cooling,yes
+164,11508237,Brakes,yes
+165,11505851,Fuel system,yes
+166,11701602,Electrical system,yes
+167,11504804,Visibility and glass,yes
+168,11453948,Driver assistance,yes
+169,11552957,Steering,yes
+170,11571423,Steering,yes
+171,11503537,Body and structure,yes
+172,11500621,Driver assistance,yes
+173,11671821,Engine and cooling,no
+174,11676806,Engine and cooling,yes
+175,11522101,Transmission and driveline,yes
+176,11688034,Transmission and driveline,yes
+177,11624860,Fuel system,yes
+178,11614437,Steering,yes
+179,11576276,Body and structure,yes
+180,11514196,Wheels and tires,yes
+181,11573535,Engine and cooling,yes
+182,11554747,Brakes,yes
+183,11520110,Brakes,yes
+184,11587761,Doors and latches,yes
+185,11536749,Wheels and tires,yes
+186,11590446,Transmission and driveline,yes
+187,11653732,Brakes,yes
+188,11459671,Engine and cooling,yes
+189,11629504,Brakes,yes
+190,11630926,Brakes,yes
+191,11589496,Doors and latches,yes
+192,11476975,Electrical system,no
+193,11591824,Engine and cooling,yes
+194,11497386,Speed control,yes
+195,11626561,Brakes,yes
+196,11574862,Brakes,yes
+197,11683406,Brakes,yes
+198,11581089,Engine and cooling,yes
+199,11524997,Air bags,yes
+200,11534400,Brakes,yes

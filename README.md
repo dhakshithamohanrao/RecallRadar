@@ -11,7 +11,7 @@ warning with evidence, and measures how many weeks before the real recall it wou
 > Educational portfolio project. Alerts are statistical signals from public complaints. They are
 > not safety findings or legal advice, and the project does not judge or rank car manufacturers.
 
-**Status:** version 1.0, all core phases done. One-page summary: [docs/write_up.md](docs/write_up.md).
+**Status:** version 1.1: all core phases and the first upgrade (trust checks) are done. One-page summary: [docs/write_up.md](docs/write_up.md).
 What happened in each phase: [docs/progress_log.md](docs/progress_log.md).
 
 | Home | One warning with its evidence |
@@ -102,8 +102,8 @@ settings were fixed on 2017-2021 before the test period was scored.
 - **A third of the warnings repeat known problems:** a recall or investigation on the same vehicle and component
   already existed in the year before. "New warnings only" leaves them out. This view was added after the test
   period had been scored; no method was changed.
-- On new warnings the lead is small: +1.5 points over the Poisson test (95% range 0.1 to 2.9), and +1.3 points
-  over the simple count rule, which may be chance (-0.2 to 2.7).
+- **On new warnings the lead over simple methods may be chance:** +1.5 points over the Poisson test and +1.3 over the
+  count rule, p = 0.20 and 0.31 after correcting for several comparisons. The lead over random warnings is real.
 - On all warnings the main method beats every simple baseline (paired 95% range against the best: +1.3 to +4.8 points).
 - **The learned ranking helps, the grouping by meaning does not** catch more recalls: official labels
   with the same ranking do as well.
@@ -113,6 +113,23 @@ settings were fixed on 2017-2021 before the test period was scored.
 - It works better for recalls influenced by the safety regulator (42% caught) than by manufacturers (11%),
   which mostly start from warranty data that no complaint shows.
 - Details, charts and error analysis: [notebooks/05_error_analysis.ipynb](notebooks/05_error_analysis.ipynb).
+
+### Is it luck? The trust checks
+The method was not changed for these tests.
+
+| Question | Answer |
+|---|---|
+| Other settings? | Ahead of the best simple method in 14 of 16 variants, clearly in 11. Not with 50 warnings a month, or when 5 complaints are required. |
+| Other years? | Ahead of random in every year from 2018 to 2026. Behind the Poisson test in 2021 and 2024. |
+| Investigations instead of recalls? | 44% of 124 caught, but random warnings on the same issues catch 37%: no clear difference. |
+| Does it find a planted defect? | **Only 26%** of artificial defects with 5 extra complaints a month. A plain growth test finds 96%. |
+| Where is it blind? | None of the 676 recalls with fewer than 3 complaints in the year before was caught; 65% with 30 or more. |
+
+**In one line:** the result is better than luck and fairly stable, but the ranking has learned *which cars and parts usually get
+recalled* and overlooks clear new problems. Combining it with the growth test is the obvious next step.
+
+Limits and what it must not be used for: [model card](docs/model_card.md) and [data sheet](docs/data_sheet.md).
+All checks with numbers: [notebooks/06_trust_checks.ipynb](notebooks/06_trust_checks.ipynb).
 
 ## Set up for development (Windows)
 Only needed to rebuild the data and the models or to run the tests.
@@ -143,9 +160,19 @@ To run only the tests, the much smaller `requirements-test.txt` is enough. GitHu
 | 3 Issues | `python pipelines/run_clustering.py` (and `--tfidf`) | `data/processed/` |
 | 4 Alerts | `python pipelines/run_detection.py` | `data/processed/` |
 | 5 Evaluation | `python pipelines/run_evaluation.py` | `data/processed/`, MLflow |
-| 6 Dashboard files | `python pipelines/run_export.py` | `data/artifacts/` |
+| 6 Trust checks | `python pipelines/run_trust.py`, `python pipelines/run_label_check.py` | `data/processed/trust/` |
+| 7 Dashboard files | `python pipelines/run_export.py` | `data/artifacts/` |
 
 Data sources, columns and why each is kept: [docs/data_dictionary.md](docs/data_dictionary.md).
+
+## Label complaints yourself
+All hand labels so far were made by an AI assistant. To check them, two people can label the same complaints without seeing
+each other's answers (the first 50 take about 20 minutes):
+```powershell
+.venv\Scripts\python -m streamlit run tools/label_complaints.py
+.venv\Scripts\python pipelines/run_label_check.py
+```
+The second command needs the development setup. It reports how well the readers agree.
 
 ## Data and privacy
 Complaints, recalls and investigations are public data of the US National Highway Traffic Safety
