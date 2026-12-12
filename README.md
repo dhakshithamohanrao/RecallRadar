@@ -7,8 +7,8 @@ warning with evidence, and measures how many weeks before the real recall it wou
 > Educational portfolio project. Alerts are statistical signals from public complaints. They are
 > not safety findings or legal advice, and the project does not judge or rank car manufacturers.
 
-**Status:** in development. Phases 1 (setup) and 2 (data exploration, scope) are done: see
-[notebooks/01_eda.ipynb](notebooks/01_eda.ipynb).
+**Status:** in development. Phases 1 to 3 are done: setup, [data exploration](notebooks/01_eda.ipynb)
+and clean master tables. What happened in each phase: [docs/progress_log.md](docs/progress_log.md).
 
 ## Set up (Windows)
 ```powershell
@@ -21,5 +21,11 @@ pip install -e .
 # pip install --force-reinstall --no-deps "torch==2.15.0+cu132" --index-url https://download.pytorch.org/whl/cu132
 pytest -q
 ```
+
+## Get the data and build the tables
+1. Download from `https://static.nhtsa.gov/odi/ffdd/` into `data/raw/` and unzip:
+   `cmpl/FLAT_CMPL.zip`, `rcl/FLAT_RCL_PRE_2010.zip`, `rcl/FLAT_RCL_POST_2010.zip`, `inv/FLAT_INV.zip`
+   (406 MB zipped, 2.4 GB unzipped; this project used the files of 2026-12-12).
+2. `python pipelines/run_ingestion.py` (about 3 minutes) writes the clean tables to `data/interim/`.
 
 Data sources, columns and why each is kept: [docs/data_dictionary.md](docs/data_dictionary.md).

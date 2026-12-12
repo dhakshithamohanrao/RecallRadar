@@ -16,3 +16,29 @@ What was done in each phase, what went wrong and what was decided.
 - Ceiling: in the test period 1,420 recalls, 475 (33%) have 5+ earlier complaints on the same
   component label. NHTSA-initiated recalls 84%, manufacturer-initiated 28%.
 - Scope: top 25 makes, received 2013-2026, dev 2014-2021, test recalls 2022-2025.
+
+## Phase 3 - Clean master tables (2026-12-12)
+- `python pipelines/run_ingestion.py` (194 s): 866,033 complaints, 4,337 recall campaigns
+  (9,848 campaign-model rows), 373 investigations. 9 table checks and 45 tests pass.
+
+| Complaint rows | Count |
+|---|---|
+| Loaded | 2,277,123 |
+| Dropped: not a vehicle | 72,748 |
+| Dropped: received before 2013 | 899,667 |
+| Dropped: make not in the top 25 | 85,329 |
+| Merged: repeated component rows | 353,346 |
+| **Unique complaints kept** | **866,033** |
+
+- Model names: 1,982 spellings became 1,313 families (C300 and C 300, F-250 and F-250 SD, X5 and
+  X5 SAV). 98% of recall rows now name a model that also appears in the complaints.
+- Components: grouped by the top-level label into 19 groups plus Other (6.4% of complaints). The
+  blueprint's finer example (battery apart from electrical) was dropped: recalls use detailed
+  labels, but 95% of electrical complaints only say ELECTRICAL SYSTEM, so they could never match.
+- Flags, not deletions: 69,937 recall notices, 105,755 that name an existing campaign, 2,390
+  copies, 4,004 very short, 434 not English.
+- Mistake found by reading samples: the first notice rule also caught genuine failures where the
+  operator wrote "the VIN was not included in NHTSA campaign number ...". It was narrowed, which
+  kept about 47,000 complaints in play.
+- Personal data: VIN, dealer, city and operator fields are never loaded; phone numbers (22,595
+  texts), e-mails and VINs inside the text are masked. A dealer name can still appear in a text.

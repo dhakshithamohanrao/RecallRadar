@@ -1,0 +1,36 @@
+# Spelling variants -> one canonical name. Applied to complaints, recalls and investigations.
+makes:
+  MERCEDES BENZ: MERCEDES-BENZ
+  DODGEN: DODGE
+
+# Regular expressions applied in order to the upper-cased model name (first the general ones).
+# Goal: one name per model family, so a trim level does not split a series. Families that only
+# look alike (MUSTANG / MUSTANG MACH E, BRONCO / BRONCO SPORT) are not touched.
+model_rules:
+  all:
+    - ['^REDUNDANT\s+', '']                       # recall rows marked "redundant F-350"
+    - ['\s+(PLUG-?IN HYBRID|PLUG-?IN|HYBRID|PHEV|HEV|PRIME)$', '']
+    - ['\s+(SAV|SEDAN|COUPE|CONVERTIBLE|WAGON|HATCHBACK)$', '']
+    - ['\s+(4WD|AWD|2WD|FWD|RWD|4X4|4X2)$', '']
+  FORD:
+    - ['^(F-?[2-6]50)\s*(SD|SUPER DUTY)?.*$', '\1']
+    - ['^TRANSIT-?\d+.*$', 'TRANSIT']
+  CHEVROLET:
+    - ['^(SUBURBAN|AVALANCHE|TAHOE)\s+\d+$', '\1']
+    - ['^BOLT (EV|EUV)$', 'BOLT']
+  GMC:
+    - ['^(YUKON XL|YUKON)\s+\d+$', '\1']
+  BMW:
+    - ['^(?:ACTIVEHYBRID )?([1-8])\d\d[A-Z]{0,3}(?:\s.*)?$', '\1 SERIES']
+    - ['^(X[1-7]|Z[34]|I[3-8]|IX|XM)\b.*$', '\1']
+  MERCEDES-BENZ:
+    - ['^(?:AMG |MAYBACH )+', '']
+    - ['^(GLA|GLB|GLC|GLE|GLK|GLS|GL|ML|CLA|CLS|CLK|SLK|SLC|SL|EQB|EQE|EQS)\s*\d.*$', '\1']
+    - ['^(GLA|GLB|GLC|GLE|GLK|GLS|GL|ML|CLA|CLS|CLK|SLK|SLC|SL|EQB|EQE|EQS)$', '\1']
+    - ['^([ABCEGRS])\s*\d+.*$', '\1 CLASS']
+    - ['^([ABCEGRS])[- ]CLASS.*$', '\1 CLASS']
+    - ['^SPRINTER.*$', 'SPRINTER']
+  LEXUS:
+    - ['^(ES|GS|IS|LS|LX|GX|RX|NX|UX|CT|HS|RC|LC|SC|TX|RZ)\s*\d.*$', '\1']
+  AUDI:
+    - ['^(A[3-8]|Q[3-8]|S[3-8]|TT)\b.*$', '\1']

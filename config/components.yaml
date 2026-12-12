@@ -1,0 +1,38 @@
+# Raw NHTSA component names -> 19 stable groups plus Other. The first pattern that matches wins.
+# Patterns are regular expressions on the upper-cased raw name, anchored on its top level:
+# recalls say ELECTRICAL SYSTEM:BATTERY, but 95% of complaints only say ELECTRICAL SYSTEM, so a
+# finer group (battery, ignition) could never be matched between the two.
+# `keywords` feed the keyword-rule classifier (Phase 5) and Baseline B.
+groups:
+  - {name: Driver assistance, match: '^FORWARD COLLISION|^LANE DEPARTURE|^BACK OVER|ADAS|AUTONOMOUS',
+     keywords: [collision warning, emergency braking, lane keep, lane departure, autopilot, adaptive cruise, backup camera, rear camera, blind spot, phantom braking]}
+  - {name: Stability and traction control, match: '^ELECTRONIC STABILITY|^TRACTION CONTROL|^ROLLOVER',
+     keywords: [stability control, traction control, esc light, traction light]}
+  - {name: Electrical system, match: '^ELECTRICAL|^COMMUNICATION|^INTERIOR LIGHTING|^HYBRID PROPULSION',
+     keywords: [electrical, wiring, fuse, dash lights, instrument cluster, screen, infotainment, short circuit, battery, alternator, charging, charger, ignition, starter, key fob, push start, will not start, won't start]}
+  - {name: Engine and cooling, match: '^ENGINE|FIRERELATED',
+     keywords: [engine, oil consumption, coolant, overheat, stall, piston, timing chain, head gasket, turbo, misfire]}
+  - {name: Transmission and driveline, match: '^POWER TRAIN',
+     keywords: [transmission, shift, gear, clutch, jerk, torque converter, differential, drive shaft, axle]}
+  - {name: Air bags, match: '^AIR BAG', keywords: [air bag, airbag, takata, srs, deploy]}
+  - {name: Seat belts, match: '^SEAT BELT', keywords: [seat belt, seatbelt, buckle, retractor]}
+  - {name: Seats, match: '^SEATS', keywords: [seat heater, seat frame, seat back, recline, seat]}
+  - {name: Child seats, match: 'CHILD SEAT|CHEST CLIP|CARRY HANDLE|TETHER|INSERT, PADDING|CAR SEAT',
+     keywords: [child seat, latch anchor, car seat, booster]}
+  - {name: Steering, match: '^STEERING', keywords: [steering, steer, power steering, steering wheel, rack and pinion]}
+  - {name: Brakes, match: '^SERVICE BRAKE|^PARKING BRAKE', keywords: [brake, brakes, abs, rotor, caliper, master cylinder, brake pedal]}
+  - {name: Suspension, match: '^SUSPENSION',
+     keywords: [suspension, ball joint, control arm, strut, shock, sway bar, coil spring]}
+  - {name: Speed control, match: '^VEHICLE SPEED',
+     keywords: [unintended acceleration, accelerator, gas pedal, throttle, surge, accelerated on its own, cruise control]}
+  - {name: Fuel system, match: '^FUEL', keywords: [fuel, gas tank, fuel pump, fuel leak, gasoline smell, injector]}
+  - {name: Exterior lighting, match: '^EXTERIOR LIGHTING',
+     keywords: [headlight, headlights, tail light, turn signal, low beam, brake light]}
+  - {name: Visibility and glass, match: '^VISIBILITY',
+     keywords: [windshield, wiper, sunroof, defrost, window, mirror, glass, crack]}
+  - {name: Wheels and tires, match: '^WHEEL|^TIRE',
+     keywords: [tire, tires, wheel, lug nut, rim, tread, tpms]}
+  - {name: Doors and latches, match: '^LATCHES',
+     keywords: [door, latch, lock, hood latch, liftgate, tailgate, door handle]}
+  - {name: Body and structure, match: '^STRUCTURE', keywords: [rust, frame, corrosion, body, paint, roof, leak]}
+other: Other
