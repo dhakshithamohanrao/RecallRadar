@@ -43,14 +43,18 @@ def encode(texts: list[str], cfg: dict, model=None, chunk: int = 50_000) -> np.n
     return np.vstack(parts)
 
 
-def _files(cfg: dict) -> tuple[Path, Path]:
+def _files(cfg: dict, name: str) -> tuple[Path, Path]:
     folder = resolve(cfg["paths"]["processed"])
-    return folder / "embeddings.npy", folder / "embedding_ids.parquet"
+    return folder / f"{name}.npy", folder / f"{name}_ids.parquet"
 
 
-def embed_complaints(complaints: pd.DataFrame, cfg: dict) -> np.ndarray:
-    """One vector per complaint, in the order of the table. Only new complaints are encoded."""
-    vec_file, id_file = _files(cfg)
+def embed_complaints(complaints: pd.DataFrame, cfg: dict, name: str = "embeddings",
+                     prepare=None) -> np.ndarray:
+    """One vector per complaint, in the order of the table. Only new complaints are encoded.
+
+    `prepare` turns the table into the texts to encode; `name` keeps its cache apart.
+    """
+    vec_file, id_file = _files(cfg, name)
     known, old = pd.Index([]), None
     if vec_file.exists():
         ids = pd.read_parquet(id_file)
@@ -59,7 +63,7 @@ def embed_complaints(complaints: pd.DataFrame, cfg: dict) -> np.ndarray:
     new = complaints[~complaints["odi_no"].isin(known)]
     if len(new):
         log.info("Encoding %s new complaints", f"{len(new):,}")
-        fresh = encode(new["text"].tolist(), cfg)
+        fresh = encode(prepare(new) if prepare else new["text"].tolist(), cfg)
         all_vec = fresh if old is None else np.vstack([old, fresh])
         known = known.append(pd.Index(new["odi_no"]))
         np.save(vec_file, all_vec)

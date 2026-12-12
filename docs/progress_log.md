@@ -88,3 +88,20 @@ Trained on 200,000 complaints from 2014-2021, tested on 100,000 from 2022-2025, 
   component any more), which lowers every model's macro F1.
 - The exported model (23 MB) is not in Git; `python pipelines/run_text.py` rebuilds it. Its scores
   are in `models/model_meta.json`.
+
+## Phase 6 - Grouping complaints into issues (2026-12-12)
+- Fitted on complaints received 2014-2021 (up to 20,000 per component): embeddings, UMAP to 8
+  dimensions, HDBSCAN. 1,146 issues in 18 components; 36-61% of the fitted complaints are noise.
+- Every usable complaint then joins the nearest issue of a component it names, if the similarity is
+  at least 0.60: 699,378 assigned, 12% unassigned.
+- First trial grouped complaints by the hotline template. Removing template sentences and the
+  vehicle's name before embedding fixed most of it.
+- **77 of 100 random issues are coherent** (5 random complaints read per issue). Weak ones: 10
+  mixtures, 7 report style ("owns, repaired, diagnosed"), 4 recall talk without a failure, 2 other.
+  Read by the AI assistant, not yet checked by a person: `data/labelled/cluster_validation.csv`.
+- Known weaknesses: the largest issues are vague catch-alls, and one failure can be split over
+  several issues (dim headlights in three). To be handled in Phase 7.
+- The share of complaints that fit no known issue grows from 11% (2022) to 17% (2026): new kinds of
+  problems appear after the fit.
+- TF-IDF ablation at the same threshold: 1,187 issues but 57% unassigned. The two similarity scales
+  are not directly comparable; Phase 8 decides which gives earlier warnings.

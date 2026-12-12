@@ -28,11 +28,14 @@ nlp:
   batch_size: 512
   min_text_chars: 20
 
-clustering:                 # starting values, tuned in Phase 6
+clustering:                 # fitted on the dev period only
   umap_components: 8
   umap_metric: cosine
-  min_cluster_size: 20
-  assign_min_similarity: 0.5
+  min_cluster_size: 40      # halved for small component groups
+  min_samples: 10
+  small_group: 5000
+  max_per_group: 20000      # random sample per component for the fit; everything is assigned after
+  assign_min_similarity: 0.60
 
 series:
   year_bin: 2               # model years per series (2 = 2018-2019), so counts are not too thin
