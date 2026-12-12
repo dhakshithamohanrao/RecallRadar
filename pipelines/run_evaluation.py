@@ -2,7 +2,6 @@
 
 Run from the project root:  python pipelines/run_evaluation.py
 """
-import os
 import time
 
 import pandas as pd
@@ -21,8 +20,8 @@ from recallradar.timeseries.detectors import poisson_score, ratio_score
 from recallradar.utils.config import load_config
 from recallradar.utils.logger import get_logger
 from recallradar.utils.paths import resolve
+from recallradar.utils.tracking import log_run
 
-os.environ["MLFLOW_DISABLE_AGENT_HINT"] = "1"
 log = get_logger("run_evaluation")
 SHOW = ["method", "recalls", "early", "late", "missed", "coverage", "coverage_low", "coverage_high",
         "coverage_detectable", "median_lead_weeks", "alerts_per_month", "false_alarm_rate"]
@@ -43,15 +42,8 @@ def event_pairs(tables: dict, keys: pd.DataFrame, cfg: dict) -> tuple[pd.DataFra
 
 
 def log_to_mlflow(cfg: dict, experiment: str, name: str, setting: dict, dev: dict, test: dict) -> None:
-    import mlflow
-    mlflow.set_tracking_uri(cfg["mlflow"]["tracking_uri"])
-    mlflow.set_experiment(experiment)
-    with mlflow.start_run(run_name=name):
-        mlflow.log_params({**setting, "year_bin": cfg["series"]["year_bin"],
-                           "alert_budget": cfg["evaluation"]["alerts_per_month"]})
-        for split, res in (("dev", dev), ("test", test)):
-            mlflow.log_metrics({f"{split}_{k}": float(v) for k, v in res.items() if pd.notna(v)})
-        mlflow.log_artifact(str(resolve("config/config.yaml")))
+    params = {**setting, "year_bin": cfg["series"]["year_bin"], "alert_budget": cfg["evaluation"]["alerts_per_month"]}
+    log_run(cfg, experiment, name, params, {f"{p}_{k}": v for p, r in (("dev", dev), ("test", test)) for k, v in r.items()})
 
 
 def keyword_tagged(tables: dict, cfg: dict) -> pd.DataFrame:

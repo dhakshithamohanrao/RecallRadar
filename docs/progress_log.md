@@ -68,3 +68,23 @@ Test period (1,420 recalls dated 2022-2025, 519 detectable), same budget of 50 a
   months, 16.1% now). Thresholds are still tuned on dev only.
 - Bugs found by tests: a crash when no recall has an early alert; "steering wheel" counted as
   Wheels and tires in the keyword rules.
+
+## Phase 5 - Text models and the component classifier (2026-12-12)
+All 866,033 complaints were embedded in about 2 minutes on an RTX 4080 SUPER (6,900 per second).
+Trained on 200,000 complaints from 2014-2021, tested on 100,000 from 2022-2025, 18 components:
+
+| Model | Macro F1 | Accuracy | Guess is on the owner's list |
+|---|---|---|---|
+| Keyword rules | 0.546 | 60.3% | 68.2% |
+| **TF-IDF + logistic regression** | **0.676** | **72.9%** | **81.2%** |
+| Embeddings + logistic regression | 0.636 | 68.2% | 76.7% |
+
+- **TF-IDF beats embeddings on this task.** Component names have their own vocabulary.
+- **Embeddings win on new technology.** Driver-assistance complaints grew from 0% (2014) to 4.7%
+  (2025) of all complaints. TF-IDF finds 41% of them, embeddings 73% (F1 0.50 against 0.56).
+- 30 wrong predictions read by hand: 12 several plausible components, 8 new technology, 4 guess was
+  on the owner's list, 3 misfiled official label, 3 too little information.
+- Stability and traction control has only 54 test complaints (the label is hardly used as first
+  component any more), which lowers every model's macro F1.
+- The exported model (23 MB) is not in Git; `python pipelines/run_text.py` rebuilds it. Its scores
+  are in `models/model_meta.json`.

@@ -7,8 +7,9 @@ warning with evidence, and measures how many weeks before the real recall it wou
 > Educational portfolio project. Alerts are statistical signals from public complaints. They are
 > not safety findings or legal advice, and the project does not judge or rank car manufacturers.
 
-**Status:** in development. Phases 1 to 4 are done: setup, [data exploration](notebooks/01_eda.ipynb),
-clean master tables, and the [baselines](notebooks/04_detection.ipynb) that the main method must beat. What happened in each phase: [docs/progress_log.md](docs/progress_log.md).
+**Status:** in development. Phases 1 to 5 are done: setup, [data exploration](notebooks/01_eda.ipynb),
+clean master tables, the [baselines](notebooks/04_detection.ipynb) that the main method must beat, and a
+[comparison of text models](notebooks/02_text.ipynb). What happened in each phase: [docs/progress_log.md](docs/progress_log.md).
 
 ## Set up (Windows)
 ```powershell

@@ -25,7 +25,7 @@ split:                      # thresholds are tuned on dev only; test is reported
 
 nlp:
   embedding_model: sentence-transformers/all-MiniLM-L6-v2
-  batch_size: 256
+  batch_size: 512
   min_text_chars: 20
 
 clustering:                 # starting values, tuned in Phase 6

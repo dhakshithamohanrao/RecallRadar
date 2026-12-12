@@ -1,0 +1,23 @@
+{
+  "exported": "TF-IDF + logistic regression",
+  "trained_on": "200000 complaints received 2014-2021",
+  "tested_on": "100000 complaints received 2022-2025",
+  "date": "2026-12-12",
+  "metrics": {
+    "Keyword rules": {
+      "macro_f1": 0.5459,
+      "accuracy": 0.6029,
+      "any_listed": 0.6825
+    },
+    "TF-IDF + logistic regression": {
+      "macro_f1": 0.6758,
+      "accuracy": 0.7288,
+      "any_listed": 0.8119
+    },
+    "Embeddings + logistic regression": {
+      "macro_f1": 0.6363,
+      "accuracy": 0.6818,
+      "any_listed": 0.7668
+    }
+  }
+}

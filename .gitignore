@@ -12,6 +12,7 @@ data/interim/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !data/interim/.gitkeep
+models/*.joblib
 logs/
 .cache/
 .claude/
