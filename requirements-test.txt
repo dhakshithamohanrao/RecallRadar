@@ -1,0 +1,13 @@
+# What the tests need: no text models, so it installs in a minute. Versions come from the lock file:
+#   pip install -r requirements-test.txt -c requirements-lock.txt
+-r requirements.txt
+-r requirements-api.txt
+httpx2
+joblib
+lightgbm
+numpy
+PyYAML
+scikit-learn
+scipy
+pytest
+ruff

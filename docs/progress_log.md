@@ -166,3 +166,11 @@ All choices below were made on dev alerts (2017-2021) only.
 - Other errors found by looking at the pages: models listed under the wrong make in multi-make recalls,
   defect texts hidden behind the standard first sentence, and a crash for cars without any recall.
 - `requirements.txt` now holds only the four packages the dashboard needs.
+
+## Phase 11 - API, tests, Docker and CI (2026-12-12)
+- Read-only API (FastAPI) on the same files as the dashboard: `/health`, `/alerts`, `/alerts/{id}`, `/issues/{id}`.
+- 108 tests. In a clean copy with `requirements-test.txt` they first failed: `lightgbm` was missing from
+  the list. On the development PC this had stayed hidden.
+- GitHub Actions: ruff and pytest, and a second job that builds the Docker image and checks that the
+  container answers. Docker is not installed on the development PC, so the image is only tested there.
+- Python fixed to 3.12, the only version the pinned packages were tested with.

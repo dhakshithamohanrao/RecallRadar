@@ -1,5 +1,7 @@
 # RecallRadar
 
+[![CI](https://github.com/dhakshithamohanrao/RecallRadar/actions/workflows/ci.yml/badge.svg)](https://github.com/dhakshithamohanrao/RecallRadar/actions/workflows/ci.yml)
+
 **Early-warning system for emerging vehicle defects.** RecallRadar groups public NHTSA
 complaints that describe the same failure, watches how fast each group grows, raises a ranked
 warning with evidence, and measures how many weeks before the real recall it would have warned.
@@ -7,8 +9,8 @@ warning with evidence, and measures how many weeks before the real recall it wou
 > Educational portfolio project. Alerts are statistical signals from public complaints. They are
 > not safety findings or legal advice, and the project does not judge or rank car manufacturers.
 
-**Status:** phases 1 to 8 and 10 of 12 are done (data, text models, issues, alerts, backtest, dashboard).
-Next: packaging and a live link. What happened in each phase: [docs/progress_log.md](docs/progress_log.md).
+**Status:** everything works locally; a public link is next. One-page summary: [docs/write_up.md](docs/write_up.md).
+What happened in each phase: [docs/progress_log.md](docs/progress_log.md).
 
 | Home | One warning with its evidence |
 |---|---|
@@ -46,6 +48,41 @@ Stop the dashboard with `Ctrl+C` in the terminal. Next time, only the last comma
 | `py` is not recognised, or 3.12 is not found | Install Python 3.12 from python.org, then open a new terminal |
 | `No module named streamlit` | Run the `pip install` line again, inside the `RecallRadar` folder |
 
+### With Docker instead
+```bash
+docker build -t recallradar .
+docker run --rm -p 8501:8501 recallradar
+```
+
+### Optional API
+```powershell
+.venv\Scripts\python -m pip install -r requirements-api.txt
+.venv\Scripts\python -m uvicorn api.main:app --port 8000
+```
+Open <http://localhost:8000/docs> to try it. Example: `http://localhost:8000/alerts?make=ford&status=open&only_new=true`
+
+| Address | Returns |
+|---|---|
+| `/health` | Whether the service runs, and how old the data is |
+| `/alerts` | Alerts, with filters for status, make, model and component |
+| `/alerts/{alert_id}` | One alert with extracts of the complaints behind it |
+| `/issues/{issue_id}` | One group of similar complaints and its alerts |
+
+## How it works
+```mermaid
+flowchart LR
+    A[NHTSA files<br/>complaints, recalls,<br/>investigations] --> B[Clean tables]
+    B --> C[Text embeddings]
+    C --> D[Issues: complaints<br/>about the same failure]
+    D --> E[Monthly counts<br/>per vehicle]
+    E --> F[Learned ranking<br/>20 warnings a month]
+    F --> G[Backtest against<br/>real recalls]
+    F --> H[data/artifacts]
+    G --> H
+    H --> I[Dashboard]
+    H --> J[API]
+```
+
 ## Results
 Test period: 1,420 recalls dated 2022-2025. Every method raises the same 20 warnings a month; all
 settings were fixed on 2017-2021 before the test period was scored.
@@ -81,12 +118,14 @@ Only needed to rebuild the data and the models or to run the tests.
 cd RecallRadar
 py -3.12 -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements-dev.txt
+pip install -r requirements-dev.txt -c requirements-lock.txt
 pip install -e .
 # optional, much faster text embedding on an NVIDIA GPU:
 # pip install --force-reinstall --no-deps "torch==2.15.0+cu132" --index-url https://download.pytorch.org/whl/cu132
 pytest -q
+ruff check .
 ```
+To run only the tests, the much smaller `requirements-test.txt` is enough. GitHub runs them on every push.
 
 ## Get the data and build the tables
 1. Download from `https://static.nhtsa.gov/odi/ffdd/` into `data/raw/` and unzip:
@@ -105,3 +144,9 @@ pytest -q
 | 6 Dashboard files | `python pipelines/run_export.py` | `data/artifacts/` |
 
 Data sources, columns and why each is kept: [docs/data_dictionary.md](docs/data_dictionary.md).
+
+## Data and privacy
+Complaints, recalls and investigations are public data of the US National Highway Traffic Safety
+Administration (NHTSA). Complaints are unverified statements by the public. Vehicle identification numbers, names, towns and
+dealers are never loaded, phone numbers and email addresses are masked, and only short extracts are published here.
+NHTSA has no part in this project and does not endorse it.
