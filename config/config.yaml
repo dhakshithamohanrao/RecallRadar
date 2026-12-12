@@ -10,16 +10,17 @@ paths:
   models: models
   logs: logs
 
-scope:                      # decided in Phase 2 (EDA)
-  years_from: null          # first received year to keep
-  years_to: null            # last received year to keep
-  vehicles_only: true       # product type = vehicle (no tires, equipment, child seats)
-  top_makes: null           # null = all makes
+scope:                      # decided in Phase 2, see notebooks/01_eda.ipynb
+  received_from: "2013-01-01"   # 2013 only feeds the first 12-month baselines
+  received_to: "2026-12-10"     # last complaint in the files downloaded on 2026-12-12
+  vehicles_only: true           # product type V (no tires, equipment, child seats)
+  top_makes: 25                 # about 93% of complaints since 2013
 
-split:                      # decided in Phase 2; thresholds are tuned on dev only
-  dev_end: null             # last day of the dev period (YYYY-MM-DD)
-  test_start: null
-  test_end: null
+split:                      # thresholds are tuned on dev only; test is reported once
+  dev_start: "2014-01-01"
+  dev_end: "2021-12-31"
+  test_start: "2022-01-01"
+  test_end: "2025-12-31"        # alerts after this have under 12 months of follow-up
   min_test_recalls: 100
 
 nlp:

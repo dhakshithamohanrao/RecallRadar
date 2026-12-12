@@ -7,7 +7,8 @@ warning with evidence, and measures how many weeks before the real recall it wou
 > Educational portfolio project. Alerts are statistical signals from public complaints. They are
 > not safety findings or legal advice, and the project does not judge or rank car manufacturers.
 
-**Status:** in development. Phase 1 (setup) is done.
+**Status:** in development. Phases 1 (setup) and 2 (data exploration, scope) are done: see
+[notebooks/01_eda.ipynb](notebooks/01_eda.ipynb).
 
 ## Set up (Windows)
 ```powershell
@@ -16,6 +17,8 @@ py -3.12 -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements-dev.txt
 pip install -e .
+# optional, much faster text embedding on an NVIDIA GPU:
+# pip install --force-reinstall --no-deps "torch==2.15.0+cu132" --index-url https://download.pytorch.org/whl/cu132
 pytest -q
 ```
 
