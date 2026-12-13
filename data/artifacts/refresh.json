@@ -1,0 +1,35 @@
+{
+  "run": "20261213-214110-81b127",
+  "finished": "2026-12-13T21:47:18+00:00",
+  "data_downloaded": "2026-12-13",
+  "last_complaint": "2026-12-10",
+  "last_month": "2026-11",
+  "drift": {
+    "ok": 13,
+    "warn": 1
+  },
+  "new_complaints": {
+    "complaints_read": 0,
+    "joined_an_issue": 0,
+    "seconds": 4,
+    "no_longer_usable": 0
+  },
+  "warnings": {
+    "kept": 2380,
+    "new": 0,
+    "left_out_quiet": 0,
+    "lost_series": 0,
+    "last_published": "2026-11"
+  },
+  "alerts": 2380,
+  "minutes": {
+    "ingestion": 4.3,
+    "detection": 0.4,
+    "recall table": 0.3,
+    "topics and briefs": 0.1,
+    "chances": 0.6,
+    "dashboard files": 0.1
+  },
+  "total_minutes": 6.3,
+  "where": "GitHub Actions"
+}
