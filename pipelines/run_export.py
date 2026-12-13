@@ -25,6 +25,10 @@ TRUST = ("by_year", "sensitivity", "planted", "investigations", "bias_volume", "
 SMARTER = ("results", "planted_test", "equal_coverage", "refit", "new_issues", "publicity", "forecast", "detectors_dev")
 
 
+AI = {"words": "light_words", "issues": "light_issues", "topics": "topics", "briefs": "briefs", "quotes": "brief_quotes"}
+AI_RESULTS = ("light", "search", "judges", "extraction", "examples", "full_training", "copies_planted", "copies_real", "briefs_check", "topics_check")
+
+
 def main() -> None:
     cfg = load_config()
     folder, tables = resolve(cfg["paths"]["processed"]), load_tables(cfg)
@@ -50,7 +54,9 @@ def main() -> None:
         "events": events_table(tables["recalls"], tables["investigations"]),
         "results": pd.read_csv(folder / "results.csv"),
         **{f"trust_{p.stem}": pd.read_csv(p, dtype={"value": str}) for p in sorted((folder / "trust").glob("*.csv")) if p.stem in TRUST},
-        **{f"smarter_{p.stem}": pd.read_csv(p) for p in sorted((folder / "smarter").glob("*.csv")) if p.stem in SMARTER}}, cfg)
+        **{f"smarter_{p.stem}": pd.read_csv(p) for p in sorted((folder / "smarter").glob("*.csv")) if p.stem in SMARTER},
+        **{f"ai_{name}": pd.read_parquet(folder / "ai" / f"{file}.parquet") for name, file in AI.items()},
+        **{f"ai_{name}": pd.read_csv(folder / "ai" / f"{name}.csv") for name in AI_RESULTS}}, cfg)
     meta = {"data_downloaded": "2026-12-12", "last_complaint": cfg["scope"]["received_to"], "complaints": len(tables["complaints"]),
             "recalls": int(tables["recalls"]["campaign_no"].nunique()), "issues": len(issues), "alerts": len(alerts),
             "test_period": [cfg["split"]["test_start"], cfg["split"]["test_end"]]}

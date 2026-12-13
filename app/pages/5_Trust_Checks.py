@@ -9,6 +9,7 @@ import streamlit as st
 
 from app.components.cards import NO_BAR, footer, metrics, page
 from app.components.data_access import clean_keywords, table
+from app.components.language import comparison
 from app.components.trust_charts import leads, planted, years
 from app.components.upgrade import CURRENT, VERSION_1, publicity, test_results
 
@@ -55,6 +56,13 @@ with st.expander("The 30 largest new kinds of failures"):
                  column_config={"born": st.column_config.DateColumn("First found", format="MMM YYYY"), "component_group": "Component",
                                 "seed_size": st.column_config.NumberColumn("Complaints", help="In the group on the day it was found"),
                                 "keywords": st.column_config.TextColumn("Typical words", width="large")})
+
+st.subheader("Do the language tools help?")
+st.markdown("Each tool was compared with a simple method on cases it had not seen. **Most help, one does not:** the small reader model is no better at matching recalls to "
+            "issues, so it is not used for that. Everything ran on one computer with two small models, without a paid service.")
+st.dataframe(comparison(), hide_index=True, width="stretch", column_config={c: st.column_config.NumberColumn(c, format="%.0f") for c in ("Simple", "Tool")})
+st.caption("In points of 100, higher is better. The hand labels for part and symptom were made by an AI assistant. The summaries of the warnings contain only counts and "
+           f"quotes: an automatic check of all {table('ai_briefs_check')['briefs'].iat[0]:,} found {table('ai_briefs_check')['briefs_with_a_wrong_fact'].iat[0]} with a wrong fact.")
 
 st.header("The tests of version 1")
 st.subheader("Year by year")

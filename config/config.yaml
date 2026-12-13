@@ -59,6 +59,16 @@ detection:                  # fixed on dev (alerts 2017-2021) before the test pe
   skip_known_months: 12     # no warning where a recall or investigation was announced in the months before
   first_year: 2017          # the ranking needs a few years of known outcomes to learn from
 
+ai:                         # Pro phase 3: everything runs on this computer, nothing is sent to a paid service
+  reader_model: ../models/ms-marco-MiniLM-L6-v2   # cross-encoder/ms-marco-MiniLM-L6-v2, 88 MB
+  copy_days: 90             # a changed copy is searched this far back
+  copy_similarity: 0.90     # same meaning ...
+  copy_overlap: 0.60        # ... and mostly the same letters
+  copy_overlap_hotline: 0.80 # hotline reports share whole sentences, so they need more
+  search_distractors: 200000
+  light_words: 8000         # vocabulary of the small search in the dashboard
+  light_size: 96            # numbers per word
+
 evaluation:
   max_lead_months: 12       # same window as the false alarm rule: an alert is either right or false
   late_window_months: 12    # an alert up to a year after the recall is "late"

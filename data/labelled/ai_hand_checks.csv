@@ -1,0 +1,6 @@
+check,cases,right,reader,note
+"Changed copies, first rule (half of a sample of 60)",25,10,AI assistant (Claude),"most wrong pairs were hotline reports with the same standard sentences; rule replaced"
+"Changed copies, current rule",60,53,AI assistant (Claude),"wrong ones: second car of the same owner, two hotline callers, a text shared by several owners"
+"Quote says what went wrong, first version",100,89,AI assistant (Claude),"a quote must now contain a symptom"
+"Quote says what went wrong, current version",50,46,AI assistant (Claude),""
+"Quote without a person's name",150,150,AI assistant (Claude),""

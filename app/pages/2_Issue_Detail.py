@@ -10,6 +10,7 @@ import streamlit as st
 from app.components.cards import NO_BAR, footer, metrics, page, status_badge
 from app.components.charts import trend
 from app.components.data_access import alerts, monthly, table, vehicle_events
+from app.components.language import brief_lines, quotes
 from app.components.upgrade import hit_rates
 
 page("Issue", "query_stats")
@@ -39,16 +40,25 @@ st.plotly_chart(trend(history, w["alert_date"], events, w["alert_date"] - pd.Dat
 
 left, right = st.columns([3, 2], gap="large")
 with left:
+    if lines := brief_lines(chosen):
+        st.subheader("In short")
+        st.markdown("\n".join(f"- {line}" for line in lines))
     st.subheader("What owners wrote")
-    ex = table("examples")
-    ex = ex[ex["alert_id"] == chosen].sort_values("received_date", ascending=False)
-    if ex.empty:
-        st.caption("No complaint of this issue is long enough to show.")
-    for r in ex.itertuples():
+    typical, ex = quotes(chosen), table("examples")
+    for r in typical.itertuples():
         with st.container(border=True):
-            st.text(r.snippet)
-            st.caption(f"Received {r.received_date:%d %b %Y} · NHTSA complaint {r.odi_no}")
-    st.caption("Shortened complaints, all received before the warning. They are unverified statements by the public.")
+            st.text(r.quote)
+            st.caption(f"NHTSA complaint {r.odi_no}")
+    ex = ex[ex["alert_id"] == chosen].sort_values("received_date", ascending=False)
+    if ex.empty and typical.empty:
+        st.caption("No complaint of this issue is long enough to show.")
+    if not ex.empty:
+        with st.expander("The newest complaints before the warning", expanded=typical.empty):
+            for r in ex.itertuples():
+                st.text(r.snippet)
+                st.caption(f"Received {r.received_date:%d %b %Y} · NHTSA complaint {r.odi_no}")
+    st.caption("Counted and quoted from the complaints of the 12 months before the warning, nothing is made up by a computer. They are "
+               "unverified statements by the public.")
 with right:
     before = events[events["event_date"].between(w["alert_date"] - pd.DateOffset(months=12), w["alert_date"], inclusive="left")]
     before = before.drop_duplicates("event_id").tail(3)

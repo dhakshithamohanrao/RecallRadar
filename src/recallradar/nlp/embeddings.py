@@ -20,6 +20,8 @@ def load_model(cfg: dict):
     """The sentence transformer, on the GPU when there is one. Model files stay in .cache/."""
     os.environ.setdefault("HF_HOME", str(resolve(".cache/huggingface")))
     os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+    if (resolve(".cache/huggingface") / "hub" / f"models--{cfg['nlp']['embedding_model'].replace('/', '--')}").exists():
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")               # already on disk: no need to ask the internet
     import torch
     from sentence_transformers import SentenceTransformer
     device = "cuda" if torch.cuda.is_available() else "cpu"

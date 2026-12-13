@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 
 from recallradar.nlp.issue_text import readable_text
+from recallradar.preprocessing.clean_text import remove_names
 from recallradar.timeseries.detectors import trailing_mean
 from recallradar.utils.paths import resolve
 
@@ -28,8 +29,13 @@ def defect(text: str, size: int) -> str:
     return (short if len(short) >= 20 else text)[:size]
 
 
+def publishable(text: str) -> str:
+    """Without the hotline template, names of people, street addresses and ZIP codes."""
+    return ZIP_CODE.sub("[place]", ADDRESS.sub("[address]", remove_names(readable_text(text))))
+
+
 def snippet(text: str) -> str:
-    t = ZIP_CODE.sub("[place]", ADDRESS.sub("[address]", readable_text(text)))
+    t = publishable(text)
     t = t.capitalize() if t.isupper() else t
     return t if len(t) <= SNIPPET else t[:SNIPPET].rsplit(" ", 1)[0] + " ..."
 

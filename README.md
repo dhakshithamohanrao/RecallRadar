@@ -11,12 +11,16 @@ warning with evidence, and measures how many weeks before the real recall it wou
 > Educational portfolio project. Alerts are statistical signals from public complaints. They are
 > not safety findings or legal advice, and the project does not judge or rank car manufacturers.
 
-**Status:** version 1.2: all core phases and two upgrades (trust checks, smarter detection) are done. One-page summary: [docs/write_up.md](docs/write_up.md).
+**Status:** version 1.3: all core phases and three upgrades (trust checks, smarter detection, language tools) are done. One-page summary: [docs/write_up.md](docs/write_up.md).
 What happened in each phase: [docs/progress_log.md](docs/progress_log.md).
 
 | Home | One warning with its evidence |
 |---|---|
 | ![Home page with the main results](docs/screenshots/home.jpg) | ![Trend chart and complaints behind one warning](docs/screenshots/issue.jpg) |
+
+| Describe a problem in your own words | Every warning in short, with quotes |
+|---|---|
+| ![Search by meaning](docs/screenshots/search.jpg) | ![Counted facts and quotes of one warning](docs/screenshots/brief.jpg) |
 
 ## Run the dashboard (about 3 minutes)
 All files the dashboard needs are in this repository: no data download, no API key, no graphics card.
@@ -125,6 +129,27 @@ problems that were not yet officially known count.**
 All numbers: [notebooks/07_smarter_detection.ipynb](notebooks/07_smarter_detection.ipynb). Version 1 with known problems included (28% right,
 14.5% caught): [notebooks/05_error_analysis.ipynb](notebooks/05_error_analysis.ipynb).
 
+### Do the language tools help?
+Every tool was compared with a simple method on cases it had not seen. Two small models (22 and 88 MB) run on one computer;
+no large language model and no paid service is used.
+
+| Task | Simple method | Language tool | Used? |
+|---|---|---|---|
+| Find the right issue for a recall text (first 10 of 595) | 47% with plain words | **62%** with the small search of the dashboard | Yes |
+| Find complaints about a recall (first 10 of 231,000) | 44% with plain words | **50%** with words, meaning and a small reader model | Offline |
+| Name the component (macro F1) | 0.68 with word counts | **0.70** with a fine-tuned small model | Compared only |
+| The same with 16 examples per component | 0.37 | **0.56** | Compared only |
+| Find copies with small changes | 12% with equal text | **84%** with meaning and letters | Compared only |
+| Match a recall to an issue (AUC, 0.5 is guessing) | **0.87** with similar meaning | 0.79 with the reader model | **No, not better** |
+
+- **Plain rules beat meaning for facts:** word rules name the right part in 85% and the right symptom in 74% of 100 fresh complaints; the closest description by meaning
+  reaches 59% and 49%. An AI assistant made these labels.
+- **The summaries cannot invent anything:** they hold only counts and quotes. An automatic check of all 2,380 found no wrong one, and in 50 quotes read one by one 46 said what went wrong.
+- **Search by meaning alone was worse than plain words** for finding single complaints (26% against 44%).
+- **Left out on purpose:** text written by a large language model, a chat and an AI judge based on such a model.
+
+All numbers: [notebooks/08_language_tools.ipynb](notebooks/08_language_tools.ipynb).
+
 ### Is it luck? The trust checks of version 1
 | Question | Answer |
 |---|---|
@@ -156,7 +181,8 @@ To run only the tests, the much smaller `requirements-test.txt` is enough. GitHu
 1. Download from `https://static.nhtsa.gov/odi/ffdd/` into `data/raw/` and unzip:
    `cmpl/FLAT_CMPL.zip`, `rcl/FLAT_RCL_PRE_2010.zip`, `rcl/FLAT_RCL_POST_2010.zip`, `inv/FLAT_INV.zip`
    (406 MB zipped, 2.4 GB unzipped; this project used the files of 2026-12-12).
-2. `python pipelines/run_all.py` rebuilds everything (about an hour with an NVIDIA GPU), or run the stages
+2. For the language tools, put the model [ms-marco-MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) (88 MB) into the folder named in `config/config.yaml` (`ai.reader_model`).
+3. `python pipelines/run_all.py` rebuilds everything (about an hour with an NVIDIA GPU), or run the stages
    one by one:
 
 | Stage | Command | Writes |
@@ -168,7 +194,8 @@ To run only the tests, the much smaller `requirements-test.txt` is enough. GitHu
 | 5 Evaluation | `python pipelines/run_evaluation.py` | `data/processed/`, MLflow |
 | 6 Trust checks | `python pipelines/run_trust.py`, `python pipelines/run_label_check.py` | `data/processed/trust/` |
 | 7 Smarter detection | `python pipelines/run_smarter.py`, `python pipelines/run_refit.py` | `data/processed/smarter/` |
-| 8 Dashboard files | `python pipelines/run_export.py` | `data/artifacts/` |
+| 8 Language tools | `python pipelines/run_ai.py` (about 20 minutes) | `data/processed/ai/` |
+| 9 Dashboard files | `python pipelines/run_export.py` | `data/artifacts/` |
 
 Data sources, columns and why each is kept: [docs/data_dictionary.md](docs/data_dictionary.md).
 
@@ -184,6 +211,6 @@ The second command needs the development setup. It reports how well the readers 
 ## Data and privacy
 Complaints, recalls and investigations are public data of the US National Highway Traffic Safety
 Administration (NHTSA). Complaints are unverified statements by the public. The columns with
-vehicle identification numbers, names, towns and dealers are never loaded. Phone numbers, email addresses and street addresses
+vehicle identification numbers, names, towns and dealers are never loaded. Phone numbers, email addresses, street addresses and names of people
 that are recognised inside the texts are masked, and only short extracts are published here.
 NHTSA has no part in this project and does not endorse it.

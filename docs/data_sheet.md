@@ -41,9 +41,9 @@ complaints (about 93% of all complaints since 2013). NHTSA has no part in this p
 ## Personal data
 The columns with vehicle identification numbers, towns, dealers and the name of the vehicle operator are never
 loaded. Phone numbers, email addresses and street addresses inside the texts are masked when they are
-recognised. No filter finds everything, so a text can still name a place or a first name.
+recognised. In everything that is published, names of people are hidden too (about 350 of 100,000 complaints contain one that is recognised; 150 published quotes were read and held none). No filter finds everything, so a text can still name a place or a first name.
 
-Published in this repository: short extracts (up to 220 characters) of the complaints behind each warning, and the
+Published in this repository: short extracts (up to 240 characters) of the complaints behind each warning, and the
 first 800 characters of the 200 complaints in the labelled test set. The full data is not redistributed.
 
 ## Labels made in this project (`data/labelled/`)
@@ -54,6 +54,8 @@ first 800 characters of the 200 complaints in the labelled test set. The full da
 | `error_reasons.csv` | Why 20 false alarms and 20 misses happened | AI assistant |
 | `test_set.csv` | 200 random complaints received 2022-2025, without NHTSA's component | - |
 | `labels_ai_assistant.csv` | Failed component of these 200, and whether a failure is described | AI assistant |
+| `extraction_labels.csv` | Part, symptom, speed, situation and consequence in these 200; 100 to tune the rules, 100 to test them | AI assistant |
+| `ai_hand_checks.csv` | How many found copies and published quotes were right | AI assistant |
 
 **No person has checked these labels yet.** They must not be called "human-labelled". Two people can add their own
 with `streamlit run tools/label_complaints.py`; `python pipelines/run_label_check.py` then reports how well

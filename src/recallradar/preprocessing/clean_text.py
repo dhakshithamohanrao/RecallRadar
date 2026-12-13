@@ -45,6 +45,27 @@ def clean_text(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+# Names of people: after a title, after "my name is", after a job at the dealer, after "spoke with", in a signature.
+_FIRST = ("James|John|Robert|Michael|Mike|William|Bill|David|Dave|Richard|Rick|Joseph|Joe|Thomas|Tom|Charles|Christopher|Chris|Daniel|Dan|Matthew|Matt|Anthony|Tony|Mark|Donald|Don"
+          "|Steven|Steve|Paul|Andrew|Andy|Joshua|Josh|Kenneth|Ken|Kevin|Brian|Bryan|George|Timothy|Tim|Ronald|Ron|Edward|Ed|Jason|Jeffrey|Jeff|Ryan|Jacob|Jake|Gary|Nicholas|Nick|Eric"
+          "|Jonathan|Stephen|Larry|Justin|Scott|Brandon|Benjamin|Ben|Samuel|Sam|Gregory|Greg|Frank|Alexander|Alex|Raymond|Ray|Patrick|Jack|Dennis|Jerry|Tyler|Aaron|Jose|Carlos|Juan|Luis"
+          "|Mary|Patricia|Jennifer|Jen|Linda|Elizabeth|Barbara|Susan|Jessica|Sarah|Karen|Lisa|Nancy|Betty|Sandra|Margaret|Ashley|Kimberly|Kim|Emily|Donna|Michelle|Carol|Amanda|Melissa"
+          "|Deborah|Debbie|Stephanie|Rebecca|Laura|Sharon|Cynthia|Kathleen|Kathy|Amy|Angela|Shirley|Anna|Brenda|Pamela|Emma|Nicole|Helen|Samantha|Katherine|Christine|Christina|Maria|Heather|Diane")
+_JOB = r"(?:service|general|sales|shop|case|customer service)? ?(?:manager|advisor|adviser|writer|representative|rep|agent|adjuster|technician|officer|deputy|trooper|supervisor)"
+_NAMES = [(re.compile(r"\b(?:Mr|Mrs|Ms|Dr)\. [A-Z][A-Za-z'-]+|\b(?:Mr|Mrs) [A-Z][A-Za-z'-]+|\b(?:MR|MRS)\.? [A-Z][A-Z'-]+"), "[name]"),
+          (re.compile(r"\b((?i:my name is|sincerely,|regards,|signed,?)) (?!(?i:to|and|the|is|i|in|on|not|owner|just|concerned)\b)[A-Z][A-Za-z'-]+(?: [A-Z][A-Za-z'-]+)?"), r"\1 [name]"),
+          (re.compile(rf"\b({_JOB},?(?: named| called)?) (?:{_FIRST})\b(?: (?!at|from|and|who|told|said|that|with|to|in|on|is|was|he|she|has|had|of|the)[A-Z][a-z'-]+)?", re.IGNORECASE), r"\1 [name]"),
+          (re.compile(rf"\b((?:spoke|talked|speaking|dealt|met) (?:to|with)|named|called|contacted|per|thanks|thank you),? (?:{_FIRST})\b(?! (?:MOTOR|FORD|CHEV|HONDA|TOYOTA|DODGE|auto))", re.IGNORECASE), r"\1 [name]"),
+          (re.compile(rf"\b(?:{_FIRST}) (?!Deere|Hancock|Motor|Ford|Chev|Honda|Toyota|Dodge|Nissan|Kia|Hyundai|Auto|Cars?|Light|Cooper)[A-Z][a-z]{{2,}}\b(?! (?:Ford|Chev|Honda|Toyota|Dodge|Nissan|Kia|Hyundai|Jeep|Auto|Motor|Chrysler|GMC|Buick))"), "[name]")]
+
+
+def remove_names(text: str) -> str:
+    """Hide names of people. Used on every text that is published; company names such as a dealer may stay."""
+    for pattern, repl in _NAMES:
+        text = pattern.sub(repl, text)
+    return text
+
+
 def is_recall_notice(text: str) -> bool:
     """True when the complaint follows an existing recall, so it cannot be an early signal."""
     return bool(_RECALL_NOTICE.search(text or ""))

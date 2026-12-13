@@ -30,6 +30,10 @@ reached 7.7%, random warnings 5.4%. One warning in six proved right.
 **Is it luck?** The lead over random warnings is clear, and version 1 beat them in every year from 2018 to 2026. The lead over the simple
 method may be chance. Six more complex detectors and a new grouping every quarter did not catch more recalls.
 
+**Language tools.** Every warning now has a summary made of counts and quotes, so nothing can be invented. A visitor can describe a problem in
+their own words; the search finds the right group in 62% of the tests, plain words in 47%. A tool only stayed if it beat a simple method.
+A small reader model did not at matching recalls to groups, so it is not used there. No large language model was needed.
+
 **What I learned.** Most recalls start from data that only manufacturers have. Public complaints are a weak but
 real signal. Comparing against simple and random methods was worth more than any extra model: without it, "28% of
 warnings were right" would have sounded far better than it is.

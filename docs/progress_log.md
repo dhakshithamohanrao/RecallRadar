@@ -237,3 +237,28 @@ Goal: fewer false alarms, and find new kinds of problems. Code: `pipelines/run_s
 - The ideas for version 2 came from tests that had already used 2022-2025, so this test is less strict than the first one.
 - New leakage tests: a refit never sees its own quarter, and later issues never change an earlier label.
 - The refit first ran out of memory with eight helpers; it now loads only the columns it needs and uses three.
+
+## Pro phase 3 - Language tools (2026-12-13)
+Goal: use language models only where they measurably help. Code: `pipelines/run_ai.py`, `pipelines/run_search.py`. All numbers: `notebooks/08_language_tools.ipynb`.
+Decision by the owner: no large language model. Only a small reader model (88 MB) was added. Cost: 0.
+
+| Step | Result |
+|---|---|
+| P3.1 Changed copies | 84% of altered copies found, 12% by the old rule. 53 of 60 found pairs are real. 24 of 2,380 warnings would fall away; not used |
+| P3.2, P3.6 Facts | Part 85%, symptom 74%, consequence 90%, speed 95% on 100 fresh complaints. No knowledge graph |
+| P3.3, P3.4 Judges | The small reader model is not better than similar meaning. Not used |
+| P3.5 Few examples | 16 examples per component: 0.56 against 0.37. All examples: 0.697 against 0.676, the best classifier so far |
+| P3.7 Trends | Today 41 issues grow, 59 fade, 1 is new. Growing issues stay high (88%), but under half grow further |
+| P3.8 Briefs | 2,380 from counts and quotes, none with a wrong fact |
+| P3.9 Search | Words, meaning and reader model: 50% against 44% for words |
+| P3.10, P3.12 Guards | Closed word lists, plain display, names hidden. 2 of 866,033 texts look like an instruction, both harmless |
+| P3.11 Golden set | `tests/golden/ai_cases.json`, run on every push. Costs in `data/processed/ai/costs.csv` |
+| P3.13-3.15 Chat, agent, MCP server | Left out: they need a large language model or add nothing to the result |
+
+- **The first test of the facts was not honest enough.** The rules were written after reading the 100 labelled complaints, and reached 89% and 88%. On 100 new complaints, labelled
+  after the rules were frozen, it was 85% and 74%. Only these numbers are reported.
+- **Reading the results found two mistakes that no score showed.** Only 4 in 10 "copies" were copies, because hotline staff type every call into the same sentences. And one in
+  nine quotes said nothing about the failure. Both rules were changed and checked on new examples.
+- Search by meaning was expected to win. It lost against plain words for single complaints and won for finding the right group.
+- The dashboard has no model on its server. One list of numbers per word (under 1 MB) does the search there.
+

@@ -1,0 +1,201 @@
+nr,odi_no,part,symptom,speed_mph,conditions,consequence,reader,used_for
+1,11644394,transmission,jerks or hesitates|shifts wrongly,20|30|50|60,,none,AI assistant (Claude),tuning
+2,11656051,none,none,,,none,AI assistant (Claude),tuning
+3,11497060,body and frame,rust|breaks or cracks,,braking,none,AI assistant (Claude),tuning
+4,11647031,engine,loses power or stalls,75,highway,stranded,AI assistant (Claude),tuning
+5,11689453,doors and latches|glass,does not open or close,,,none,AI assistant (Claude),tuning
+6,11646367,engine,loses power or stalls,,highway,none,AI assistant (Claude),tuning
+7,11665895,brakes|engine,brakes fail|loses power or stalls|does not start|breaks or cracks,,,none,AI assistant (Claude),tuning
+8,11657818,transmission,shifts wrongly|jerks or hesitates,,,none,AI assistant (Claude),tuning
+9,11604684,transmission,jerks or hesitates|shifts wrongly|loses power or stalls,,,none,AI assistant (Claude),tuning
+10,11573868,steering,steering fails,,,none,AI assistant (Claude),tuning
+11,11516634,wheels and tires,breaks or cracks,,,none,AI assistant (Claude),tuning
+12,11553336,driver assistance,does not work,,,none,AI assistant (Claude),tuning
+13,11560756,engine,does not start|loses power or stalls,,starting,stranded,AI assistant (Claude),tuning
+14,11488765,doors and latches,does not open or close,,,none,AI assistant (Claude),tuning
+15,11498427,engine|electrical system|transmission,fire or smoke|shifts wrongly,,stopped,none,AI assistant (Claude),tuning
+16,11678284,brakes,brakes fail,5,turning,crash,AI assistant (Claude),tuning
+17,11446187,fuel system,leaks,,highway,stranded,AI assistant (Claude),tuning
+18,11450399,steering,steering fails,,reversing,stranded,AI assistant (Claude),tuning
+19,11610741,steering,steering fails,,,none,AI assistant (Claude),tuning
+20,11626832,accelerator,jerks or hesitates|loses power or stalls|accelerates by itself|warning light,35,braking,stranded,AI assistant (Claude),tuning
+21,11615507,fuel system,jerks or hesitates|loses power or stalls|does not start,65,,stranded,AI assistant (Claude),tuning
+22,11452145,transmission,shakes|shifts wrongly,,,none,AI assistant (Claude),tuning
+23,11656319,transmission,shakes,,,none,AI assistant (Claude),tuning
+24,11496042,steering|electrical system,steering fails,,starting,none,AI assistant (Claude),tuning
+25,11551266,transmission,shifts wrongly|rolls away,,reversing,none,AI assistant (Claude),tuning
+26,11484210,air bag,does not deploy,30|40,,crash,AI assistant (Claude),tuning
+27,11678105,driver assistance|brakes,brakes by itself,,accelerating,none,AI assistant (Claude),tuning
+28,11694385,brakes,leaks|breaks or cracks,,,none,AI assistant (Claude),tuning
+29,11688781,engine,loses power or stalls|noise|jerks or hesitates,,highway,none,AI assistant (Claude),tuning
+30,11520322,engine,loses power or stalls,,stopped,near crash,AI assistant (Claude),tuning
+31,11653062,doors and latches,does not open or close,,,none,AI assistant (Claude),tuning
+32,11668291,engine|oil system,noise,,,none,AI assistant (Claude),tuning
+33,11489205,steering,steering fails|warning light,,starting,none,AI assistant (Claude),tuning
+34,11539847,doors and latches,does not open or close|rolls away,,turning,none,AI assistant (Claude),tuning
+35,11486063,glass|electrical system,fire or smoke|breaks or cracks,,highway,none,AI assistant (Claude),tuning
+36,11518873,engine|oil system,leaks,,,none,AI assistant (Claude),tuning
+37,11628424,engine|cooling system,overheats|leaks|warning light,,,none,AI assistant (Claude),tuning
+38,11475252,none|wheels and tires,none,,,none,AI assistant (Claude),tuning
+39,11699713,starting system,does not start,,starting,none,AI assistant (Claude),tuning
+40,11487378,lights,does not work|leaks,,,none,AI assistant (Claude),tuning
+41,11496889,driver assistance|brakes,brakes by itself,,rain or snow|highway|accelerating,none,AI assistant (Claude),tuning
+42,11680459,engine,loses power or stalls|burns oil|breaks or cracks,,,none,AI assistant (Claude),tuning
+43,11548445,engine,none,,,none,AI assistant (Claude),tuning
+44,11527113,steering,steering fails,,,none,AI assistant (Claude),tuning
+45,11510636,display and camera,display fails,,night,none,AI assistant (Claude),tuning
+46,11653408,air bag|steering,warning light|does not work|noise,,,none,AI assistant (Claude),tuning
+47,11577864,transmission|electrical system,warning light|does not work,,parked,none,AI assistant (Claude),tuning
+48,11643793,electrical system|display and camera|lights,warning light|display fails,,starting,none,AI assistant (Claude),tuning
+49,11457783,fuel system,leaks|breaks or cracks,,,none,AI assistant (Claude),tuning
+50,11668977,fuel system|engine,warning light|leaks,,rain or snow,none,AI assistant (Claude),tuning
+51,11537502,engine|oil system,burns oil|warning light,,,none,AI assistant (Claude),tuning
+52,11477426,brakes,breaks or cracks|rust,,highway,near crash,AI assistant (Claude),tuning
+53,11537274,glass,breaks or cracks,,parked|hot,none,AI assistant (Claude),tuning
+54,11630576,driver assistance|brakes|accelerator,accelerates by itself|loses power or stalls,,,crash,AI assistant (Claude),tuning
+55,11585184,battery and charging,loses power or stalls|warning light,,,stranded,AI assistant (Claude),tuning
+56,11547304,engine,loses power or stalls,,,near crash,AI assistant (Claude),tuning
+57,11691264,engine,shakes|loses power or stalls|warning light,60,,none,AI assistant (Claude),tuning
+58,11638795,engine,loses power or stalls|jerks or hesitates|noise|warning light,55|60,,stranded,AI assistant (Claude),tuning
+59,11703000,transmission|brakes,shifts wrongly|shakes|leaks,,,none,AI assistant (Claude),tuning
+60,11447287,engine,loses power or stalls,,accelerating,crash,AI assistant (Claude),tuning
+61,11667451,doors and latches,does not open or close,,,none,AI assistant (Claude),tuning
+62,11607234,brakes,rolls away|brakes fail,,parked,injury,AI assistant (Claude),tuning
+63,11528294,engine|oil system,burns oil,,,none,AI assistant (Claude),tuning
+64,11661090,brakes,warning light|brakes fail|does not work,40|45,,stranded,AI assistant (Claude),tuning
+65,11538716,fuel system,leaks,,,none,AI assistant (Claude),tuning
+66,11651621,none|electrical system,none,,,none,AI assistant (Claude),tuning
+67,11602826,seat,does not work,,,none,AI assistant (Claude),tuning
+68,11562878,glass,breaks or cracks,,highway,none,AI assistant (Claude),tuning
+69,11517937,lights,does not work,,,none,AI assistant (Claude),tuning
+70,11667049,transmission,does not work,,,none,AI assistant (Claude),tuning
+71,11447292,driver assistance|brakes,brakes by itself,,highway,none,AI assistant (Claude),tuning
+72,11524981,starting system|engine,does not start,,,stranded,AI assistant (Claude),tuning
+73,11613913,brakes,warning light,,,none,AI assistant (Claude),tuning
+74,11483278,seat belt,warning light,,,none,AI assistant (Claude),tuning
+75,11492098,cooling system,leaks|warning light,,,none,AI assistant (Claude),tuning
+76,11531832,engine|electrical system|brakes,loses power or stalls|warning light,,highway,stranded,AI assistant (Claude),tuning
+77,11573525,engine,none|noise,,,none,AI assistant (Claude),tuning
+78,11619839,none|steering|air bag,noise,,,none,AI assistant (Claude),tuning
+79,11705699,transmission,shifts wrongly|noise,,highway,none,AI assistant (Claude),tuning
+80,11534084,doors and latches,does not open or close,,,none,AI assistant (Claude),tuning
+81,11533148,engine|oil system,fire or smoke|leaks,,,none,AI assistant (Claude),tuning
+82,11612049,brakes,noise|brakes fail,,braking,none,AI assistant (Claude),tuning
+83,11456719,driver assistance|brakes,brakes by itself,,highway,none,AI assistant (Claude),tuning
+84,11626694,oil system|engine|cooling system,leaks|breaks or cracks|loses power or stalls|does not start,,,stranded,AI assistant (Claude),tuning
+85,11672316,accelerator|engine,jerks or hesitates,,accelerating,none,AI assistant (Claude),tuning
+86,11706767,transmission|brakes,shifts wrongly|shakes|jerks or hesitates|brakes fail,35|70,,none,AI assistant (Claude),tuning
+87,11583996,lights,does not work,,night,none,AI assistant (Claude),tuning
+88,11674163,engine,warning light|loses power or stalls,,,none,AI assistant (Claude),tuning
+89,11616035,engine|oil system,leaks|fire or smoke,,,none,AI assistant (Claude),tuning
+90,11524364,air bag|body and frame,breaks or cracks|none,,,none,AI assistant (Claude),tuning
+91,11571413,engine|cooling system,leaks|warning light,,,none,AI assistant (Claude),tuning
+92,11592983,cooling system,overheats|shakes|noise,15,,stranded,AI assistant (Claude),tuning
+93,11486203,transmission|brakes,rolls away,,parked,none|crash,AI assistant (Claude),tuning
+94,11497313,body and frame,rust,,,none,AI assistant (Claude),tuning
+95,11686497,display and camera,display fails,,,none,AI assistant (Claude),tuning
+96,11686608,none,none|warning light,,,none,AI assistant (Claude),tuning
+97,11658900,air bag|steering,warning light|does not work,,,none,AI assistant (Claude),tuning
+98,11587779,accelerator,accelerates by itself,,reversing|accelerating,crash,AI assistant (Claude),tuning
+99,11522189,engine|electrical system|battery and charging,loses power or stalls,60,highway,stranded,AI assistant (Claude),tuning
+100,11632406,engine|cooling system,leaks|shakes,,,none,AI assistant (Claude),tuning
+101,11579930,wheels and tires,breaks or cracks|warning light,,,crash|none,AI assistant (Claude),test
+102,11677364,brakes,warning light,,,none,AI assistant (Claude),test
+103,11661548,battery and charging|starting system,does not start,,parked,stranded,AI assistant (Claude),test
+104,11616771,steering|wheels and tires,shakes,65,highway,none,AI assistant (Claude),test
+105,11601166,brakes,noise,,,none,AI assistant (Claude),test
+106,11560432,engine|oil system,loses power or stalls|noise,,accelerating,none,AI assistant (Claude),test
+107,11546887,engine,loses power or stalls|warning light,,,none,AI assistant (Claude),test
+108,11481726,engine|accelerator|steering|electrical system,loses power or stalls|steering fails,35,,none,AI assistant (Claude),test
+109,11691463,transmission,shifts wrongly|does not work,,reversing,none,AI assistant (Claude),test
+110,11681218,transmission,jerks or hesitates|shifts wrongly,65,highway,near crash|stranded,AI assistant (Claude),test
+111,11658404,brakes,brakes fail,,braking,none,AI assistant (Claude),test
+112,11696929,engine,fire or smoke|loses power or stalls|noise,60,highway|accelerating,stranded,AI assistant (Claude),test
+113,11680048,brakes,warning light,,,none,AI assistant (Claude),test
+114,11587494,engine|cooling system,leaks|jerks or hesitates|warning light,,,none,AI assistant (Claude),test
+115,11638685,doors and latches,does not work|does not open or close,,,none,AI assistant (Claude),test
+116,11619104,engine,leaks|loses power or stalls,,,none,AI assistant (Claude),test
+117,11617249,engine|cooling system,leaks|shakes|jerks or hesitates|warning light,,accelerating,stranded,AI assistant (Claude),test
+118,11517759,none|transmission|steering,shakes,,turning,none,AI assistant (Claude),test
+119,11552786,brakes|driver assistance,warning light,,,none,AI assistant (Claude),test
+120,11672661,steering,steering fails,60|70,,none,AI assistant (Claude),test
+121,11662108,body and frame,does not work|none|breaks or cracks,,,none,AI assistant (Claude),test
+122,11544498,brakes|transmission,warning light|shifts wrongly,,,stranded,AI assistant (Claude),test
+123,11685845,cooling system|engine,leaks|warning light,,,none,AI assistant (Claude),test
+124,11609892,oil system|engine,leaks|fire or smoke,,,none,AI assistant (Claude),test
+125,11666756,oil system|engine,leaks,,,none,AI assistant (Claude),test
+126,11547739,lights,does not work,,night,none,AI assistant (Claude),test
+127,11651670,transmission,shifts wrongly,,stopped,stranded,AI assistant (Claude),test
+128,11526739,engine,loses power or stalls|warning light,,highway,none,AI assistant (Claude),test
+129,11484387,engine|electrical system,loses power or stalls|warning light,,,none,AI assistant (Claude),test
+130,11546382,transmission,fire or smoke|breaks or cracks|warning light,65|70,,none,AI assistant (Claude),test
+131,11569880,glass,breaks or cracks,,highway,none,AI assistant (Claude),test
+132,11664774,engine,loses power or stalls|does not start,30,,stranded,AI assistant (Claude),test
+133,11551691,driver assistance|brakes,brakes by itself,,highway|rain or snow,near crash|none,AI assistant (Claude),test
+134,11547130,steering,steering fails,40,,none,AI assistant (Claude),test
+135,11676258,none,none,,,none,AI assistant (Claude),test
+136,11513096,brakes,brakes fail,35,,none,AI assistant (Claude),test
+137,11622045,battery and charging|engine,loses power or stalls|overheats,,stopped|turning,none,AI assistant (Claude),test
+138,11703034,electrical system,does not work,,,none,AI assistant (Claude),test
+139,11696371,doors and latches,does not open or close|does not work,,,injury|none,AI assistant (Claude),test
+140,11458514,brakes,brakes fail|warning light,,highway,near crash,AI assistant (Claude),test
+141,11459053,engine|electrical system,jerks or hesitates|loses power or stalls|warning light,,,none,AI assistant (Claude),test
+142,11486496,transmission,jerks or hesitates,35,accelerating,none,AI assistant (Claude),test
+143,11561939,brakes,warning light|does not work,,,none,AI assistant (Claude),test
+144,11479006,transmission,does not work|warning light,40,,none,AI assistant (Claude),test
+145,11533718,driver assistance|brakes,brakes by itself,,hot,none,AI assistant (Claude),test
+146,11690264,driver assistance|electrical system,does not work,,,none,AI assistant (Claude),test
+147,11459299,engine,loses power or stalls,,highway,stranded|crash,AI assistant (Claude),test
+148,11581209,transmission,loses power or stalls|warning light,,highway,none,AI assistant (Claude),test
+149,11610108,body and frame|none,breaks or cracks|none,,night,near crash,AI assistant (Claude),test
+150,11466178,engine|fuel system,warning light|loses power or stalls,,,stranded,AI assistant (Claude),test
+151,11663059,brakes,brakes by itself|warning light|does not work,,,none,AI assistant (Claude),test
+152,11682547,engine,jerks or hesitates|shakes|loses power or stalls|noise,,,none,AI assistant (Claude),test
+153,11552255,transmission,shifts wrongly|warning light,,parked,none,AI assistant (Claude),test
+154,11448089,transmission,shifts wrongly,,,none,AI assistant (Claude),test
+155,11704060,engine,loses power or stalls|shakes,,starting,none,AI assistant (Claude),test
+156,11663325,display and camera,display fails,,reversing,none,AI assistant (Claude),test
+157,11481691,steering,steering fails,,,none,AI assistant (Claude),test
+158,11655258,suspension,breaks or cracks,,,none,AI assistant (Claude),test
+159,11525572,transmission|brakes,shakes|shifts wrongly,,stopped,none,AI assistant (Claude),test
+160,11481369,air bag,warning light,,starting,none,AI assistant (Claude),test
+161,11550458,brakes,does not work,,,none,AI assistant (Claude),test
+162,11620209,accelerator|brakes,accelerates by itself|brakes fail,,braking,crash,AI assistant (Claude),test
+163,11651317,engine|electrical system,warning light|loses power or stalls,65|70,highway,none,AI assistant (Claude),test
+164,11508237,brakes,does not work|none,,,none,AI assistant (Claude),test
+165,11505851,fuel system,does not start|loses power or stalls|warning light,,,none,AI assistant (Claude),test
+166,11701602,display and camera,display fails,,,none,AI assistant (Claude),test
+167,11504804,glass,breaks or cracks,,,none,AI assistant (Claude),test
+168,11453948,driver assistance|brakes,brakes by itself,65,highway,none,AI assistant (Claude),test
+169,11552957,steering,steering fails,,,none,AI assistant (Claude),test
+170,11571423,steering,steering fails,50,turning,none,AI assistant (Claude),test
+171,11503537,body and frame,rust,,,none,AI assistant (Claude),test
+172,11500621,driver assistance|brakes,brakes by itself,73,highway,none,AI assistant (Claude),test
+173,11671821,engine|fuel system,none|loses power or stalls,,,none,AI assistant (Claude),test
+174,11676806,engine,noise,,starting|cold,none,AI assistant (Claude),test
+175,11522101,transmission|engine,breaks or cracks,,highway|night,none,AI assistant (Claude),test
+176,11688034,transmission,shifts wrongly|loses power or stalls,,,none,AI assistant (Claude),test
+177,11624860,fuel system,jerks or hesitates|loses power or stalls|breaks or cracks,,,none,AI assistant (Claude),test
+178,11614437,steering,steering fails,25,,none,AI assistant (Claude),test
+179,11576276,body and frame,rust|breaks or cracks,,,none,AI assistant (Claude),test
+180,11514196,wheels and tires,breaks or cracks,,highway,near crash|none,AI assistant (Claude),test
+181,11573535,engine,loses power or stalls|jerks or hesitates|warning light,75,,stranded,AI assistant (Claude),test
+182,11554747,brakes|body and frame,brakes fail|rust,,,near crash,AI assistant (Claude),test
+183,11520110,brakes|transmission,brakes fail,,reversing,crash,AI assistant (Claude),test
+184,11587761,doors and latches|body and frame,does not open or close|warning light,60|65,highway,none,AI assistant (Claude),test
+185,11536749,wheels and tires,breaks or cracks,,,none,AI assistant (Claude),test
+186,11590446,transmission,loses power or stalls|jerks or hesitates,,highway|accelerating,near crash,AI assistant (Claude),test
+187,11653732,brakes|transmission,brakes fail|rolls away,,braking,none,AI assistant (Claude),test
+188,11459671,engine,loses power or stalls,65,highway,stranded,AI assistant (Claude),test
+189,11629504,brakes|steering,brakes fail|steering fails|warning light,,highway,crash,AI assistant (Claude),test
+190,11630926,brakes|air bag,does not work|none,,,stranded|none,AI assistant (Claude),test
+191,11589496,doors and latches|brakes,breaks or cracks|does not open or close|noise,,reversing,none,AI assistant (Claude),test
+192,11476975,battery and charging,none|fire or smoke,,,none,AI assistant (Claude),test
+193,11591824,cooling system,leaks,,cold,none,AI assistant (Claude),test
+194,11497386,driver assistance,does not work,,highway,none,AI assistant (Claude),test
+195,11626561,brakes,does not work,,,none,AI assistant (Claude),test
+196,11574862,brakes,breaks or cracks,,,none,AI assistant (Claude),test
+197,11683406,brakes,brakes fail|warning light|does not work,,,none,AI assistant (Claude),test
+198,11581089,engine|starting system|steering,loses power or stalls|does not start,,rain or snow,none,AI assistant (Claude),test
+199,11524997,air bag|fuel system|engine,warning light|loses power or stalls,,,none,AI assistant (Claude),test
+200,11534400,brakes,brakes fail,,hot|braking,none,AI assistant (Claude),test

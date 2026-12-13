@@ -1,6 +1,6 @@
 # Model card
 
-RecallRadar, version 1.2, December 2026. The data: [data_sheet.md](data_sheet.md).
+RecallRadar, version 1.3, December 2026. The data: [data_sheet.md](data_sheet.md).
 
 ## What it does
 Every month it raises 20 warnings: "owners of this car report this failure unusually often, and in the past such
@@ -16,6 +16,16 @@ same vehicle and component was announced in the 12 months before.
 | Growth test | Poisson test of the last 3 months against the 12 before | - |
 | Severity score | A fixed formula, not learned | - |
 | Component classifier | TF-IDF and logistic regression; only compared, not used for warnings | 200,000 complaints 2014-2021 |
+
+**Language tools (since 1.3).** They explain warnings and never decide about one.
+
+| Part | What it is | Checked |
+|---|---|---|
+| Facts of a complaint | Word rules for part, symptom, speed, situation and consequence, closed word lists | 100 fresh complaints: part 85%, symptom 74%, consequence 90%, speed 95% |
+| "In short" | Counts of these facts, and quotes of the most typical complaints. No generated text | All 2,380 checked automatically: 0 with a wrong count or quote |
+| "Describe a problem" | 96 numbers per word, learned to imitate the embedding model | Right issue in the first ten: 62% for recall texts, 66% for one sentence of a complaint |
+| New, growing, steady, fading | Share of all complaints, last 12 months against the 24 before | 88% of growing issues are still high a year later, but under half grow further |
+| Reader model | `ms-marco-MiniLM-L6-v2`, ready-made | Improves the offline search; **not** better at matching recalls to issues, so not used for that |
 
 ## Meant for
 Learning, and showing how an early-warning system can be tested honestly. A person who reads complaints could use the
@@ -62,6 +72,9 @@ only 38% of the warnings were about the failure that was recalled.
 5. **New kinds of failures have no group.** Issues were learned until 2021. The share of complaints that fits no issue
    grew from 11% in 2022 to 17% in 2026. Grouping again every quarter lowers it to 10% and found 234 new kinds of failures, but did not
    catch more recalls (8.7%), so it is not used for the warnings.
+
+6. **Facts are counted by word rules.** One in four symptoms and one in seven parts is wrong or missing, so "8 of 11" is an estimate.
+7. **The search always answers.** For a problem without a matching issue it shows the closest ones, which may not fit.
 
 ## Fairness
 Makes with more complaints get more warnings, almost in proportion (rank correlation 0.94). Per 1,000 complaints, the makes with the

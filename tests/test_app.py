@@ -42,3 +42,19 @@ def test_vehicle_names(raw, nice):
 def test_vehicle_without_any_recall_is_no_error():
     from app.components.data_access import vehicle_events
     assert vehicle_events("FORD", "NO SUCH MODEL", 2020, "Brakes").empty
+
+
+def test_search_finds_a_sensible_issue():
+    at = open_page("app/pages/3_Describe_a_Problem.py")
+    at.text_input[0].set_value("power steering fails and the wheel is hard to turn").run()
+    assert not at.exception and any("steering" in m.value.lower() for m in at.markdown[1:3])
+    at.text_input[0].set_value("qwrtz").run()
+    assert not at.exception and "None of these words" in at.info[0].value
+
+
+def test_brief_is_shown_with_its_warning():
+    from app.components.language import brief_lines, quotes
+    at = open_page("app/pages/2_Issue_Detail.py")
+    chosen = at.selectbox[0].value
+    assert not brief_lines(chosen) or "In short" in [s.value for s in at.subheader]
+    assert len(quotes(chosen)) <= 3 and brief_lines("no-such-warning") == []
