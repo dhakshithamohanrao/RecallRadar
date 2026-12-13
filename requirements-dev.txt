@@ -15,6 +15,7 @@ shap
 mlflow
 streamlit
 plotly
+fpdf2
 fastapi
 uvicorn
 PyYAML

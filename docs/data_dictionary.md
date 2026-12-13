@@ -18,8 +18,12 @@ dictionaries `CMPL.txt`, `RCL.txt`, `INV.txt`, read on 2026-12-12.
 | 46 | PROD_TYPE | product_type | Keep vehicles only |
 
 Dropped on purpose (personal or not needed): VIN, city, state, dealer name and contact,
-purchase date, mileage, police report, tire and seat fields, and the fields added on 2026-04-30:
-state of incident and **vehicle operator name** (field 51, a personal name).
+purchase date, mileage, police report, tire and seat fields, and **vehicle operator name** (field 51, added on
+2026-04-30, a personal name).
+
+Field 50, **state of incident** (added 2026-04-30, filled for about 48,000 complaints of 2026), is read only to count complaints
+per state, year and component for the map of the dashboard (`data/artifacts/states.parquet`). The state is never stored next to a
+complaint, and groups of fewer than 10 complaints are left out. The owner's own state (field 14) is never read.
 
 ## Recalls (`FLAT_RCL_PRE_2010.zip` + `FLAT_RCL_POST_2010.zip`, dictionary May 2025)
 The single `FLAT_RCL.zip` named in the blueprint no longer exists; it is now two files.

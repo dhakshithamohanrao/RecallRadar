@@ -313,3 +313,23 @@ files of 2026-12-12 and compare with the full rebuild.
 - **Found on the way:** that one extra series made the ranking retrain slightly differently and changed 33 of 2,380 *older* warnings. This would happen
   every month. Now warnings that were published stay exactly as they were, and only the new month gets new warnings.
 - After that change: all 2,360 published warnings unchanged, and the 20 November warnings are the same 20 as in the full rebuild.
+
+## Pro phase 6 - Product polish (2026-12-14)
+Goal: turn the dashboard into something one can work with every month, on a phone too.
+Code: `app/components/{feedback,lifecycle,your_view,report,digest,state_map,two_cars}.py`, `app/pages/{7_Digest,8_Watchlist,9_Monitoring}.py`, `src/recallradar/evaluation/states.py`.
+
+| Step | What was done | Result |
+|---|---|---|
+| P6.1 Stages | Each open warning is New (newest month), Rising (3+ more complaints in the newest 3 months than before the warning), Calmer (half or fewer) or Steady; Reviewed and Dismissed are set by hand; older ones are Closed | Today: 19 new, 6 rising, 68 steady, 112 calmer, 2,174 closed |
+| P6.2 Feedback | Thumbs (useful or false alarm) on each warning, kept in SQLite: the only place where the dashboard writes. Fixed table names, checked warning numbers, placeholders only | Votes appear on the Monitoring page |
+| P6.3 Watchlist | Makes, models and components to follow; the Warnings page can show only these | No e-mail or chat: that needs an account and a password; the Digest page is the monthly summary instead |
+| P6.4 Digest | New, rising and calmer warnings of the month, as a page and a Markdown download | |
+| P6.5 Why it fired | The warning page already had signals, chance drivers and sister models; it now also shows the stage | |
+| P6.6 PDF | One page per warning (fpdf2, pure Python, about 1 MB), with the disclaimer on every page | |
+| P6.7 State map | 2026 complaints per state of the incident (NHTSA fills it only since 2026: 48,325 complaints, all 50 states and DC). Only totals; groups under 10 left out | The owner's state was not used, to keep the privacy promise |
+| P6.8 Monitoring | Age of the data, last update, data checks, warnings per month, feedback counts, moving feedback between computers | |
+| P6.9 Compare | Explore has tabs: one vehicle (up to four issues), two vehicles side by side, by state | |
+| P6.10 Phone | All 11 pages checked at 375 px: no errors, nothing wider than the screen, no cut-off numbers, disclaimer on every page | Dates on the Monitoring cards were cut off; now short |
+
+Feedback lives on the computer that runs the dashboard (`data/feedback/`, not in git). A free online database would keep it on the hosted
+app too, but needs an account; the code reads `RECALLRADAR_FEEDBACK_DB` so the file can be moved.

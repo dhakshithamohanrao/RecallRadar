@@ -17,6 +17,7 @@ from recallradar.evaluation.export import (
     series_table,
 )
 from recallradar.evaluation.lead_time import alert_outcomes, earlier_step
+from recallradar.evaluation.states import state_counts
 from recallradar.ingestion.download import download_date
 from recallradar.utils.config import load_config
 from recallradar.utils.logger import get_logger
@@ -72,7 +73,8 @@ def main() -> None:
         "backtest": backtest_table(alerts, rec, pd.read_parquet(folder / "recall_outcomes.parquet"), tables["recalls"]),
         "events": events_table(tables["recalls"], tables["investigations"]),
         "ai_topics": pd.read_parquet(ai / "topics.parquet"), "ai_briefs": pd.read_parquet(ai / "briefs.parquet"),
-        "ai_quotes": pd.read_parquet(ai / "brief_quotes.parquet"), "rank_alerts": chance["rank_alerts"], "rank_related": chance["rank_related"]}
+        "ai_quotes": pd.read_parquet(ai / "brief_quotes.parquet"), "rank_alerts": chance["rank_alerts"], "rank_related": chance["rank_related"],
+        "states": state_counts(resolve(cfg["paths"]["raw"]), tables["complaints"])}
     if not live:
         tables_out |= research_tables(folder, chance)
     sizes = save(tables_out, cfg)

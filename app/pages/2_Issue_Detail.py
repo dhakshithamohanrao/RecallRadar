@@ -13,6 +13,7 @@ from app.components.confidence import chance_of, chance_text, reasons, related
 from app.components.data_access import alerts, monthly, table, vehicle_events
 from app.components.language import brief_lines, quotes
 from app.components.upgrade import hit_rates
+from app.components.your_view import panel
 
 page("Issue", "query_stats")
 a = alerts().sort_values("alert_date", ascending=False).set_index("alert_id")
@@ -38,6 +39,8 @@ metrics([("Last 3 months", f"{w['complaints_3m']}", "Complaints on the day the w
               "Learned from earlier years and corrected so that a stated 15% means about 15%."))] if (c := chance_of(chosen)) is not None else [])])
 
 events = vehicle_events(w["make"], w["model"], w["year_group"], w["component_group"])
+panel(a, w, chance_text(c) if c is not None else None, reasons(c) if c is not None else [], brief_lines(chosen), quotes(chosen),
+      events[events["event_date"] >= w["alert_date"]].drop_duplicates("event_id").head(5))
 history = monthly(w["make"], w["model"], w["year_group"], w["issue_id"])
 st.plotly_chart(trend(history, w["alert_date"], events, w["alert_date"] - pd.DateOffset(years=3)), width="stretch", config=NO_BAR)
 

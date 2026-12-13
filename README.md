@@ -11,7 +11,7 @@ warning with evidence, and measures how many weeks before the real recall it wou
 > Educational portfolio project. Alerts are statistical signals from public complaints. They are
 > not safety findings or legal advice, and the project does not judge or rank car manufacturers.
 
-**Status:** version 1.5: all core phases and five upgrades (trust checks, smarter detection, language tools, chance per warning, monthly self-update) are done. One-page summary: [docs/write_up.md](docs/write_up.md).
+**Status:** version 1.6: all core phases and six upgrades (trust checks, smarter detection, language tools, chance per warning, monthly self-update, product polish) are done. One-page summary: [docs/write_up.md](docs/write_up.md).
 What happened in each phase: [docs/progress_log.md](docs/progress_log.md).
 
 | Home | One warning with its evidence |
@@ -242,9 +242,19 @@ each other's answers (the first 50 take about 20 minutes):
 ```
 The second command needs the development setup. It reports how well the readers agree.
 
+## Your notes in the dashboard
+On a warning's page you can vote (useful or false alarm), mark it reviewed or dismissed, watch the car and download a one-page PDF.
+The Warnings page then shows where each warning stands now (New, Rising, Steady, Calmer, Reviewed, Dismissed, Closed), the
+Digest page sums up the month, and the Monitoring page shows the data's age, the checks and your votes.
+
+Your clicks are kept in `data/feedback/feedback.db` on your own computer. This file is **not** sent to GitHub. To take your
+notes to another computer, use *Download my feedback* on the Monitoring page there and *Upload* on the other one. On the free
+online app the notes are lost whenever the host restarts the app. No e-mails are sent: that would need a mail account.
+
 ## Data and privacy
 Complaints, recalls and investigations are public data of the US National Highway Traffic Safety
 Administration (NHTSA). Complaints are unverified statements by the public. The columns with
-vehicle identification numbers, names, towns and dealers are never loaded. Phone numbers, email addresses, street addresses, web addresses and names of people
+vehicle identification numbers, names, towns, owners' states and dealers are never loaded. The state of the incident is
+only counted per state (groups under 10 left out) for the state map. Phone numbers, email addresses, street addresses, web addresses and names of people
 that are recognised inside the texts are masked, and only short extracts are published here.
 NHTSA has no part in this project and does not endorse it.
