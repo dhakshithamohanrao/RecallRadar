@@ -211,6 +211,6 @@ The second command needs the development setup. It reports how well the readers 
 ## Data and privacy
 Complaints, recalls and investigations are public data of the US National Highway Traffic Safety
 Administration (NHTSA). Complaints are unverified statements by the public. The columns with
-vehicle identification numbers, names, towns and dealers are never loaded. Phone numbers, email addresses, street addresses and names of people
+vehicle identification numbers, names, towns and dealers are never loaded. Phone numbers, email addresses, street addresses, web addresses and names of people
 that are recognised inside the texts are masked, and only short extracts are published here.
 NHTSA has no part in this project and does not endorse it.

@@ -259,6 +259,8 @@ Decision by the owner: no large language model. Only a small reader model (88 MB
   after the rules were frozen, it was 85% and 74%. Only these numbers are reported.
 - **Reading the results found two mistakes that no score showed.** Only 4 in 10 "copies" were copies, because hotline staff type every call into the same sentences. And one in
   nine quotes said nothing about the failure. Both rules were changed and checked on new examples.
+- **Looking at the live page found a third one:** the typical words of one issue held the web address of a private person. Web addresses are now hidden in everything published,
+  and a test checks the files.
 - Search by meaning was expected to win. It lost against plain words for single complaints and won for finding the right group.
 - The dashboard has no model on its server. One list of numbers per word (under 1 MB) does the search there.
 

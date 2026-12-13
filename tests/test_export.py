@@ -1,7 +1,16 @@
 import pandas as pd
 
-from recallradar.evaluation.export import SNIPPET, alert_evidence, defect, snippet
+from recallradar.evaluation.export import (
+    SNIPPET,
+    WEB,
+    alert_evidence,
+    defect,
+    publishable,
+    snippet,
+    typical_words,
+)
 from recallradar.evaluation.lead_time import earlier_step
+from recallradar.utils.paths import resolve
 
 
 def test_snippets_are_short_and_readable():
@@ -34,3 +43,20 @@ def test_addresses_are_masked_but_distances_stay():
     assert "8761" not in s and "49437" not in s and "the brakes failed" in s
     for keep in ("We drove 60 MILES ON THE ROAD before the 2021 Ford Edge ST stalled.", "It happened at 45 MPH ON HIGHWAY 10, after 12000 miles."):
         assert snippet(keep) == keep
+
+
+def test_web_addresses_are_hidden():
+    assert publishable("See https://www.jane-miller.com/car?id=3 for photos of the broken axle.") == "See [link] for photos of the broken axle."
+    assert "miller" not in publishable("The steering got stiff, more at janemiller.com and it locks up.")
+    assert publishable("It stalls at 2.5 miles.The dealer said no.") == "It stalls at 2.5 miles.The dealer said no."
+    assert snippet("SEE HTTP://A.COM/B THE AXLE BROKE WHILE DRIVING.") == "See [link] the axle broke while driving."
+    assert typical_words("stiff, turning, janemiller com, https, steering feels") == "stiff, turning, steering feels"
+
+
+def test_published_files_hold_no_web_address_of_an_owner():
+    folder = resolve("data/artifacts")
+    for name, column in (("examples", "snippet"), ("ai_quotes", "quote")):
+        assert not pd.read_parquet(folder / f"{name}.parquet")[column].str.contains(WEB.pattern, case=False, regex=True).any()
+    for name in ("alerts", "issues", "smarter_new_issues"):
+        words = pd.read_parquet(folder / f"{name}.parquet")["keywords"]
+        assert (words == words.map(typical_words)).all() and words.str.len().gt(0).all()

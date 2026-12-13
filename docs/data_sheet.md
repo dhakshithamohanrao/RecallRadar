@@ -41,7 +41,7 @@ complaints (about 93% of all complaints since 2013). NHTSA has no part in this p
 ## Personal data
 The columns with vehicle identification numbers, towns, dealers and the name of the vehicle operator are never
 loaded. Phone numbers, email addresses and street addresses inside the texts are masked when they are
-recognised. In everything that is published, names of people are hidden too (about 350 of 100,000 complaints contain one that is recognised; 150 published quotes were read and held none). No filter finds everything, so a text can still name a place or a first name.
+recognised. In everything that is published, web addresses and names of people are hidden too (about 350 of 100,000 complaints contain one that is recognised; 150 published quotes were read and held none). No filter finds everything, so a text can still name a place or a first name.
 
 Published in this repository: short extracts (up to 240 characters) of the complaints behind each warning, and the
 first 800 characters of the 200 complaints in the labelled test set. The full data is not redistributed.

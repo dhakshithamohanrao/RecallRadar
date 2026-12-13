@@ -45,7 +45,7 @@ right.markdown("""
 
 ### Privacy
 The columns with vehicle identification numbers, names, towns and dealers are never loaded. Phone numbers, e-mail addresses,
-street addresses and names of people that are recognised inside the texts are masked. Only short extracts are shown; they can still mention a place.
+street addresses, web addresses and names of people that are recognised inside the texts are masked. Only short extracts are shown; they can still mention a place.
 
 ### Code
 [github.com/dhakshithamohanrao/RecallRadar](https://github.com/dhakshithamohanrao/RecallRadar)

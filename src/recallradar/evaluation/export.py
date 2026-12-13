@@ -22,6 +22,10 @@ _STATES = ("AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN
            "|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC|PR")
 ZIP_CODE = re.compile(rf"\b(?:{_STATES}),? \d{{5}}(?:-\d{{4}})?\b(?! ?(?:miles|mi\b|MILES|MILEAGE|km))")
 
+# Web addresses: an owner's own page can carry a name.
+WEB = re.compile(r"(?:https?:\s?//|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:com|net|org)\b(?:/\S*)?", re.IGNORECASE)
+_WEB_WORDS = {"http", "https", "www", "com", "net", "org"}
+
 
 def defect(text: str, size: int) -> str:
     """Drop the standard first sentence ("X is recalling certain 2020-2022 ..."), which hides the failure."""
@@ -30,13 +34,18 @@ def defect(text: str, size: int) -> str:
 
 
 def publishable(text: str) -> str:
-    """Without the hotline template, names of people, street addresses and ZIP codes."""
-    return ZIP_CODE.sub("[place]", ADDRESS.sub("[address]", remove_names(readable_text(text))))
+    """Without the hotline template, names of people, web addresses, street addresses and ZIP codes."""
+    return ZIP_CODE.sub("[place]", ADDRESS.sub("[address]", WEB.sub("[link]", remove_names(readable_text(text)))))
+
+
+def typical_words(keywords: str) -> str:
+    """The typical words of an issue without pieces of web addresses ("miller com", "https")."""
+    return ", ".join(k for k in keywords.split(", ") if not _WEB_WORDS & set(k.lower().split()))
 
 
 def snippet(text: str) -> str:
     t = publishable(text)
-    t = t.capitalize() if t.isupper() else t
+    t = t.capitalize() if re.sub(r"\[\w+\]", "", t).isupper() else t
     return t if len(t) <= SNIPPET else t[:SNIPPET].rsplit(" ", 1)[0] + " ..."
 
 
@@ -89,6 +98,8 @@ def events_table(recalls: pd.DataFrame, investigations: pd.DataFrame) -> pd.Data
 def save(tables: dict[str, pd.DataFrame], cfg: dict) -> dict[str, float]:
     folder, sizes = resolve(cfg["paths"]["artifacts"]), {}
     for name, df in tables.items():
+        if "keywords" in df:
+            df = df.assign(keywords=df["keywords"].map(typical_words))
         df.to_parquet(folder / f"{name}.parquet", index=False, compression="zstd")
         sizes[name] = (folder / f"{name}.parquet").stat().st_size / 1e6
     return sizes
