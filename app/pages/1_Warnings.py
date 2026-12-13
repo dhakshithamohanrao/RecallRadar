@@ -7,11 +7,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import streamlit as st
 
 from app.components.cards import footer, page
+from app.components.confidence import chances
 from app.components.data_access import alerts, table, title_case
 from app.components.upgrade import hit_rates
 
 page("Warnings", "warning")
 a, rates = alerts(), hit_rates()
+a = a.merge(chances()[["alert_id", "chance"]].assign(chance=lambda d: 100 * d["chance"]), on="alert_id", how="left")
 st.title("Warnings")
 
 show = st.segmented_control(
@@ -36,7 +38,7 @@ else:
     st.caption(f"{len(view):,} warnings, most severe first. Tick a row to see the evidence. No warning is raised when a recall or investigation on the "
                f"same vehicle and component was announced in the year before. In 2022-2025 an official step followed {rates['ranking']:.0%} of the "
                f"warnings from the ranking and {rates['fast growth']:.0%} of those for fast growth.")
-    columns = ["vehicle", "component_group", "severity_score", "issue", "alert_date", "complaints_3m", "severe_12m", "reason"]
+    columns = ["vehicle", "component_group", "severity_score", "chance", "issue", "alert_date", "complaints_3m", "severe_12m", "reason"]
     columns += ["status"] if show == "All" else []
     event = st.dataframe(
         view[columns],
@@ -52,6 +54,8 @@ else:
             "severity_score": st.column_config.ProgressColumn(
                 "Severity", min_value=0, max_value=100, format="%.0f",
                 help="0-100 from the share of severe complaints, volume and growth. It says how serious, not how likely a recall is."),
+            "chance": st.column_config.NumberColumn("Chance", format="%.0f%%", help="Chance that a recall or investigation on this car and component follows within "
+                                                    "12 months. Most warnings lie between 10% and 20%: the method can hardly tell them apart."),
             "reason": st.column_config.TextColumn("Raised by", help="Ranking: this kind of signal was often followed by a recall. Fast growth: one of the "
                                                                     "5 fastest growing problems of the month."),
             "status": "Status"})

@@ -11,7 +11,7 @@ warning with evidence, and measures how many weeks before the real recall it wou
 > Educational portfolio project. Alerts are statistical signals from public complaints. They are
 > not safety findings or legal advice, and the project does not judge or rank car manufacturers.
 
-**Status:** version 1.3: all core phases and three upgrades (trust checks, smarter detection, language tools) are done. One-page summary: [docs/write_up.md](docs/write_up.md).
+**Status:** version 1.4: all core phases and four upgrades (trust checks, smarter detection, language tools, chance per warning) are done. One-page summary: [docs/write_up.md](docs/write_up.md).
 What happened in each phase: [docs/progress_log.md](docs/progress_log.md).
 
 | Home | One warning with its evidence |
@@ -150,6 +150,18 @@ no large language model and no paid service is used.
 
 All numbers: [notebooks/08_language_tools.ipynb](notebooks/08_language_tools.ipynb).
 
+### How sure is a warning?
+Every warning now shows its chance that a recall or investigation follows within 12 months, a range, and the three facts that move it most.
+
+- **A stated chance can be trusted:** after a step-wise correction learned on earlier years, it is off by 1.4 points on average in 2022-2025 (before: 3.8).
+- **But warnings hardly differ:** almost all lie between 10% and 20%, and the range is about ±7 points. In 2022-2025 the truth was inside it in 19 of 20 groups.
+- **Does the learned ranking beat the simple 0-100 score? Not reliably.** Among the top 20 of each month it was right 28% of the time in 2022-2025 against 13%,
+  but in 2017-2020 the simple score was better (20% against 15%). The model leans on the component and the age of the car, and the parts that get recalled change.
+- **Tried and not used:** thresholds from the cost of a miss (no better than 20 warnings a month), extra weight on rare outcomes, blends of both scores.
+  Warnings on sister models (models named together in earlier recalls) are shown as context: they do not make a warning more likely to be right.
+
+All numbers: [notebooks/09_alert_ranking.ipynb](notebooks/09_alert_ranking.ipynb).
+
 ### Is it luck? The trust checks of version 1
 | Question | Answer |
 |---|---|
@@ -195,7 +207,8 @@ To run only the tests, the much smaller `requirements-test.txt` is enough. GitHu
 | 6 Trust checks | `python pipelines/run_trust.py`, `python pipelines/run_label_check.py` | `data/processed/trust/` |
 | 7 Smarter detection | `python pipelines/run_smarter.py`, `python pipelines/run_refit.py` | `data/processed/smarter/` |
 | 8 Language tools | `python pipelines/run_ai.py` (about 20 minutes) | `data/processed/ai/` |
-| 9 Dashboard files | `python pipelines/run_export.py` | `data/artifacts/` |
+| 9 Chance per warning | `python pipelines/run_ranking.py` (about 1 minute) | `data/processed/ranking/` |
+| 10 Dashboard files | `python pipelines/run_export.py` | `data/artifacts/` |
 
 Data sources, columns and why each is kept: [docs/data_dictionary.md](docs/data_dictionary.md).
 

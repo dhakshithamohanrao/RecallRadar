@@ -34,6 +34,10 @@ method may be chance. Six more complex detectors and a new grouping every quarte
 their own words; the search finds the right group in 62% of the tests, plain words in 47%. A tool only stayed if it beat a simple method.
 A small reader model did not at matching recalls to groups, so it is not used there. No large language model was needed.
 
+**How sure is a warning?** Each warning now shows its chance and a range, for example 15% (8 to 22%). The stated chances match what happened
+(1.4 points off on average), but they hardly separate warnings. The learned ranking beat the simple score clearly in 2022-2025 and lost in 2017-2020,
+so I cannot claim it is always better.
+
 **What I learned.** Most recalls start from data that only manufacturers have. Public complaints are a weak but
 real signal. Comparing against simple and random methods was worth more than any extra model: without it, "28% of
 warnings were right" would have sounded far better than it is.

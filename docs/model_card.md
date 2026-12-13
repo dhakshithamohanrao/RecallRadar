@@ -1,6 +1,6 @@
 # Model card
 
-RecallRadar, version 1.3, December 2026. The data: [data_sheet.md](data_sheet.md).
+RecallRadar, version 1.4, December 2026. The data: [data_sheet.md](data_sheet.md).
 
 ## What it does
 Every month it raises 20 warnings: "owners of this car report this failure unusually often, and in the past such
@@ -52,6 +52,17 @@ Version 2 is ahead of version 1 and of random (p below 0.001, Holm correction). 
 "Caught" means a warning on the same vehicle and component in the 12 months before. In 50 cases of version 1 read one by one,
 only 38% of the warnings were about the failure that was recalled.
 
+## Chance per warning (since 1.4)
+Each warning shows the chance that a recall or investigation on the same car and component follows within 12 months. It is the learned ranking's score,
+corrected step-wise (isotonic) with years whose outcome was already known. The range comes from how far such chances were off in earlier years (split conformal, 90%).
+
+| Check (2022-2025) | Result |
+|---|---|
+| Gap between stated chance and what happened | 1.4 points on average (3.8 before the correction) |
+| Truth inside the range | 19 of 20 groups (aim: 18) |
+| Learned ranking against the simple 0-100 score, top 20 a month | 28% against 13% right; but 15% against 20% in 2017-2020 |
+| Thresholds from the cost of a miss | no better than 20 warnings a month |
+
 ## Are the results luck? (checks of version 1)
 | Check | Result |
 |---|---|
@@ -75,6 +86,10 @@ only 38% of the warnings were about the failure that was recalled.
 
 6. **Facts are counted by word rules.** One in four symptoms and one in seven parts is wrong or missing, so "8 of 11" is an estimate.
 7. **The search always answers.** For a problem without a matching issue it shows the closest ones, which may not fit.
+
+8. **The chances hardly separate warnings.** Almost all lie between 10% and 20%; a warning with 18% is not clearly better than one with 13%.
+9. **The learned ranking follows recent recall fashions.** It gives most weight to the component and the age of the car. When the parts that get
+   recalled change (air bags until about 2018, driver assistance later), it falls behind the simple score for some years.
 
 ## Fairness
 Makes with more complaints get more warnings, almost in proportion (rank correlation 0.94). Per 1,000 complaints, the makes with the

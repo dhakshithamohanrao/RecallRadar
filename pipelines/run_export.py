@@ -22,11 +22,23 @@ from recallradar.utils.paths import resolve
 
 log = get_logger("run_export")
 TRUST = ("by_year", "sensitivity", "planted", "investigations", "bias_volume", "ablation", "labels")
+RANKING = ("rank_summary", "calibration", "reliability", "conformal_check", "ranges_check", "warnings_check", "shap_importance", "agreement",
+           "cost_grid", "cost_thresholds", "sisters")
 SMARTER = ("results", "planted_test", "equal_coverage", "refit", "new_issues", "publicity", "forecast", "detectors_dev")
 
 
 AI = {"words": "light_words", "issues": "light_issues", "topics": "topics", "briefs": "briefs", "quotes": "brief_quotes"}
 AI_RESULTS = ("light", "search", "judges", "extraction", "examples", "full_training", "copies_planted", "copies_real", "briefs_check", "topics_check")
+
+
+def ranking_tables(folder) -> dict[str, pd.DataFrame]:
+    """Pro phase 4: chance, range and reasons per warning, related warnings, and the checks behind them."""
+    chance = pd.read_parquet(folder / "alert_chance.parquet")[["alert_id", "chance", "range_low", "range_high"]]
+    alerts = chance.merge(pd.read_parquet(folder / "alert_reasons.parquet"), on="alert_id")
+    monthly = pd.read_csv(folder / "rank_monthly.csv").assign(year=lambda d: d["month"].str[:4].astype(int))
+    by_year = monthly.groupby(["year", "score"], as_index=False)[["precision", "ndcg"]].mean()
+    return {"rank_alerts": alerts, "rank_related": pd.read_parquet(folder / "alert_sisters.parquet"), "rank_by_year": by_year,
+            **{f"rank_{name}": pd.read_csv(folder / f"{name}.csv") for name in RANKING}}
 
 
 def main() -> None:
@@ -56,7 +68,8 @@ def main() -> None:
         **{f"trust_{p.stem}": pd.read_csv(p, dtype={"value": str}) for p in sorted((folder / "trust").glob("*.csv")) if p.stem in TRUST},
         **{f"smarter_{p.stem}": pd.read_csv(p) for p in sorted((folder / "smarter").glob("*.csv")) if p.stem in SMARTER},
         **{f"ai_{name}": pd.read_parquet(folder / "ai" / f"{file}.parquet") for name, file in AI.items()},
-        **{f"ai_{name}": pd.read_csv(folder / "ai" / f"{name}.csv") for name in AI_RESULTS}}, cfg)
+        **{f"ai_{name}": pd.read_csv(folder / "ai" / f"{name}.csv") for name in AI_RESULTS},
+        **ranking_tables(folder / "ranking")}, cfg)
     meta = {"data_downloaded": "2026-12-12", "last_complaint": cfg["scope"]["received_to"], "complaints": len(tables["complaints"]),
             "recalls": int(tables["recalls"]["campaign_no"].nunique()), "issues": len(issues), "alerts": len(alerts),
             "test_period": [cfg["split"]["test_start"], cfg["split"]["test_end"]]}

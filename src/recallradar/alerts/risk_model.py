@@ -81,10 +81,12 @@ def label_months(series: SeriesSet, events: pd.DataFrame, window: int = 12) -> n
 
 
 def walk_forward_scores(builder: FeatureBuilder, series: SeriesSet, events_known_at, years: range, min_recent: int = 3,
-                        history: bool = True, seed: int = 42, drop: tuple = (), born: np.ndarray | None = None) -> tuple[np.ndarray, dict]:
+                        history: bool = True, seed: int = 42, drop: tuple = (), born: np.ndarray | None = None,
+                        class_weight: str | None = None) -> tuple[np.ndarray, dict]:
     """(scores, models by year). `events_known_at(date)` returns the event-series pairs that could
     be known on that date. Months that do not qualify stay NaN.
 
+    class_weight="balanced" gives the rare positive months as much weight as all others together.
     born: first month (column) in which a series may be scored, for issues that were only found later.
     The model of a year does not learn from issues that nobody knew on 1 January of that year."""
     from lightgbm import LGBMClassifier
@@ -98,7 +100,8 @@ def walk_forward_scores(builder: FeatureBuilder, series: SeriesSet, events_known
         y = label_months(series, events_known_at(now))
         train = (t_all >= 12) & (t_all <= last) & (born[s_all] < series.months.get_loc(pd.Period(f"{year}-01", "M")))
         model = LGBMClassifier(n_estimators=250, learning_rate=0.04, num_leaves=15, min_child_samples=200, subsample=0.8,
-                               subsample_freq=1, colsample_bytree=0.7, reg_lambda=10, random_state=seed, verbose=-1)
+                               subsample_freq=1, colsample_bytree=0.7, reg_lambda=10, random_state=seed, verbose=-1,
+                               class_weight=class_weight)
         model.fit(builder.rows(s_all[train], t_all[train], history, drop), y[s_all[train], t_all[train]])
         use = (month_year[t_all] == year) & (t_all >= born[s_all])
         out[s_all[use], t_all[use]] = model.predict_proba(builder.rows(s_all[use], t_all[use], history, drop))[:, 1]

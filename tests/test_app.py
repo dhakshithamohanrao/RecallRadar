@@ -58,3 +58,25 @@ def test_brief_is_shown_with_its_warning():
     chosen = at.selectbox[0].value
     assert not brief_lines(chosen) or "In short" in [s.value for s in at.subheader]
     assert len(quotes(chosen)) <= 3 and brief_lines("no-such-warning") == []
+
+
+
+def test_every_warning_has_a_chance_with_a_range():
+    from app.components.confidence import chances, related
+    from app.components.data_access import table
+    c = chances()
+    assert not open_page("app/pages/1_Warnings.py").exception
+    assert set(table("alerts")["alert_id"]) == set(c["alert_id"])
+    assert ((c["range_low"] <= c["chance"]) & (c["chance"] <= c["range_high"]) & c["chance"].between(0, 1)).all()
+    assert related("no-such-warning").empty
+
+
+def test_issue_page_shows_the_chance():
+    from app.components.confidence import chances, related
+    ids = chances()["alert_id"]
+    with_sister = next(i for i in ids if not related(i).empty)
+    for chosen in (with_sister, ids.iat[0]):
+        at = AppTest.from_file(str(ROOT / "app/pages/2_Issue_Detail.py"), default_timeout=60)
+        at.session_state["alert_id"] = chosen
+        at.run()
+        assert not at.exception and any(m.label == "Chance" for m in at.metric)

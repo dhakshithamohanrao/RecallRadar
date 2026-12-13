@@ -264,3 +264,26 @@ Decision by the owner: no large language model. Only a small reader model (88 MB
 - Search by meaning was expected to win. It lost against plain words for single complaints and won for finding the right group.
 - The dashboard has no model on its server. One list of numbers per word (under 1 MB) does the search there.
 
+## Pro phase 4 - Smarter alert ranking (2026-12-13)
+Goal: test the learned ranking against the simple score and show how sure each warning is. Code: `pipelines/run_ranking.py`, `src/recallradar/alerts/confidence.py`.
+All numbers: `notebooks/09_alert_ranking.ipynb`. Bench: 49,864 months in which a warning was possible (2016-2025), 11% followed by a recall or investigation.
+Choices on 2017-2020, test 2022-2025, 2021 left out.
+
+| Step | Result |
+|---|---|
+| P4.1 Severity model | The LightGBM ranking of phase 7, retrained identically. Extra weight on the rare positive months: one point, within chance. Not used |
+| P4.2 Calibration | Step-wise (isotonic) correction, learned on years up to two years earlier. Off by 1.4 points in 2022-2025, before 3.8 |
+| P4.3 SHAP | Age of the car 22%, component 22%, all complaints about the car 12%. Growth and failure volume, 60% of the simple score, carry 4% |
+| P4.4 Precision in the top 20 | 2022-2025: learned 28%, simple score 13%, growth 16%, random 11%. 2017-2020: learned 15%, simple score **20%** |
+| P4.5 Cost thresholds | No limit beats 20 warnings a month by more than 2%. The fixed budget stays |
+| P4.6 Ranges | Venn-Abers: 0.05 points wide, wrong in 5 of 5 groups. Yearly misses (split conformal): about ±7 points, right in 19 of 20 groups |
+| P4.7 In the app | Chance, range and three reasons on every warning; a chance column in the list |
+| P4.8 Sister models | 650 warnings have a related warning on a sister model. It does not raise the share that proves right (15% against 17%) |
+
+- **Done when: does the supervised model beat the rule-based score?** On 2022-2025 yes, by 15 points; on 2017-2020 no, by 5. Not reliably. A choice made
+  strictly on 2017-2020 would have taken the simple score and lost badly later. Blends of both did not fix this. The warnings stay as they are.
+- **Why:** the model learns which components get recalled. Air bags and steering until 2018, driver assistance and brakes later.
+- **Corrected on the way:** a first version of the chance per warning would have learned from the warnings' own unknown outcomes (set to "no"). Caught
+  before the first run; a test now proves that later years never change an earlier chance.
+- Venn-Abers ranges only count the chance error inside the past data. The real uncertainty comes from years being different, so the range now learns from that.
+

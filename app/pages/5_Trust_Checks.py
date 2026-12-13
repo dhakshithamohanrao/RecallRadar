@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from app.components.cards import NO_BAR, footer, metrics, page
+from app.components.confidence import by_year, calibration_chart, headline
 from app.components.data_access import clean_keywords, table
 from app.components.language import comparison
 from app.components.trust_charts import leads, planted, years
@@ -63,6 +64,24 @@ st.markdown("Each tool was compared with a simple method on cases it had not see
 st.dataframe(comparison(), hide_index=True, width="stretch", column_config={c: st.column_config.NumberColumn(c, format="%.0f") for c in ("Simple", "Tool")})
 st.caption("In points of 100, higher is better. The hand labels for part and symptom were made by an AI assistant. The summaries of the warnings contain only counts and "
            f"quotes: an automatic check of all {table('ai_briefs_check')['briefs'].iat[0]:,} found {table('ai_briefs_check')['briefs_with_a_wrong_fact'].iat[0]} with a wrong fact.")
+
+st.subheader("Does the learned ranking beat the simple score?")
+h = headline()
+st.markdown(f"Each month the {20} possible warnings with the highest score were compared with what followed. **It depends on the years.** In 2022-2025 the learned "
+            f"ranking was right {h['risk_test']:.0%} of the time and the simple 0-100 score {h['rule_test']:.0%} (random: {h['random_test']:.0%}). In 2017-2020 the simple score "
+            f"was better: {h['rule_dev']:.0%} against {h['risk_dev']:.0%}. The learned ranking leans on the component and the age of the car, and the components that get recalled "
+            f"change over the years. The two scores pick only {h['overlap']:.0%} of the same top 20.")
+left, right = st.columns(2, gap="large")
+with left:
+    st.plotly_chart(by_year(), width="stretch", config=NO_BAR)
+    st.caption("2021 is left out: its outcomes fall into the test years.")
+with right:
+    st.plotly_chart(calibration_chart(), width="stretch", config=NO_BAR)
+    st.caption(f"2022-2025. After the correction a stated chance is off by {100 * h['ece']:.1f} points on average, before by {100 * h['ece_raw']:.1f}. The range on every "
+               f"warning (about ±{100 * h['width']:.0f} points) held in {h['inside']:.0%} of the groups of later years.")
+st.markdown("- **Cost-based limits do not beat 20 warnings a month.** Almost no chance passes 20%, so warning only pays when a missed recall costs more than about five false alarms.\n"
+            "- **Weighting the rare positive months did not help** (one point, within chance), and neither did blends of both scores.\n"
+            "- **A warning on a sister model** does not make a warning more likely to be right, so it is shown, not counted.")
 
 st.header("The tests of version 1")
 st.subheader("Year by year")
