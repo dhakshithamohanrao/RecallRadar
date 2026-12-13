@@ -53,7 +53,7 @@ def get_logger(name: str) -> logging.Logger:
         return logger
     logger.setLevel(logging.INFO)
     log_dir = resolve(load_config()["paths"]["logs"])
-    log_dir.mkdir(exist_ok=True)
+    log_dir.mkdir(parents=True, exist_ok=True)
     plain = logging.Formatter(_FORMAT, "%Y-%m-%d %H:%M:%S")
     for handler, fmt in ((logging.StreamHandler(), plain), (logging.FileHandler(log_dir / "recallradar.log", encoding="utf-8"), plain),
                          (logging.FileHandler(log_dir / "recallradar.jsonl", encoding="utf-8"), JsonFormatter())):
