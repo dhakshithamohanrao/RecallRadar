@@ -1,5 +1,5 @@
 # The optional API (api/main.py).
 pandas==3.1.2
 pyarrow==26.0.1
-fastapi==0.168.0
+fastapi==0.165.2
 uvicorn==0.56.0

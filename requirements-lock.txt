@@ -33,7 +33,7 @@ debugpy==1.8.22
 defusedxml==0.7.1
 docker==7.2.0
 executing==2.3.0
-fastapi==0.168.0
+fastapi==0.165.2
 fastjsonschema==2.22.3
 filelock==4.5.2
 flask-cors==6.0.5
