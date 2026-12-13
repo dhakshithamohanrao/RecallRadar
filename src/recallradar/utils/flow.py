@@ -19,6 +19,7 @@ PIPELINES = resolve("pipelines")
 
 def prefect_home() -> None:
     os.environ.setdefault("PREFECT_HOME", str(resolve(".cache/prefect")))
+    Path(os.environ["PREFECT_HOME"]).mkdir(parents=True, exist_ok=True)   # a fresh clone has no .cache yet
     os.environ.setdefault("PREFECT_SERVER_ANALYTICS_ENABLED", "false")
     os.environ.setdefault("DO_NOT_TRACK", "1")              # no usage data is sent to Prefect
     os.environ.setdefault("PREFECT_LOGGING_LEVEL", "WARNING")
