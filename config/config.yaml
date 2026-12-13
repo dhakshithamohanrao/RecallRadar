@@ -7,6 +7,7 @@ paths:
   processed: data/processed
   labelled: data/labelled
   artifacts: data/artifacts
+  state: data/state          # what the monthly refresh starts from (committed)
   models: models
   logs: logs
 
@@ -26,6 +27,7 @@ split:                      # thresholds are tuned on dev only; test is reported
 
 nlp:
   embedding_model: sentence-transformers/all-MiniLM-L6-v2
+  embedding_revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41   # the exact files, so a download is always the same model
   batch_size: 512
   min_text_chars: 20
 

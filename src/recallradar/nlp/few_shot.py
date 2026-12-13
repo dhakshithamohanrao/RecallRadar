@@ -40,7 +40,7 @@ def fine_tune(train_t: list[str], train_y: np.ndarray, test_t: list[str], cfg: d
     y = torch.tensor(np.searchsorted(names, train_y))
     path = load_model(cfg)[0].auto_model.config._name_or_path     # the copy already on disk
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    tok, body = AutoTokenizer.from_pretrained(path), AutoModel.from_pretrained(path).float().to(device)
+    tok, body = AutoTokenizer.from_pretrained(path), AutoModel.from_pretrained(path).float().to(device)  # nosec B615 - the pinned copy on disk
     head = torch.nn.Linear(body.config.hidden_size, len(names)).to(device)
     count = np.bincount(y.numpy(), minlength=len(names))
     weight = torch.tensor((count.sum() / (len(names) * count)) ** 0.5, dtype=torch.float32, device=device)

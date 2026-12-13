@@ -1,0 +1,55 @@
+name: Monthly refresh
+
+# Downloads the newest NHTSA files, checks them, adds the new complaints and publishes new warnings.
+# A failed drift check stops the run before anything is committed; GitHub then reports the failed run.
+on:
+  schedule:
+    - cron: "0 6 15 * *"      # 06:00 UTC on the 15th of every month
+  workflow_dispatch:          # or by hand: Actions > Monthly refresh > Run workflow
+
+permissions:
+  contents: write             # to commit the new dashboard files
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install (no graphics card, so the small CPU build of torch)
+        run: |
+          pip install -r requirements-refresh.txt -c requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          pip install --no-deps -e .
+      - name: Refresh
+        run: python pipelines/run_refresh.py --download
+        env:
+          DO_NOT_TRACK: "1"
+      - name: Report
+        if: always()
+        run: |
+          python -c "import pandas as pd; print(pd.read_parquet('data/artifacts/drift.parquet').to_string())" || true
+          cat data/artifacts/refresh.json || true
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: refresh-log
+          path: logs/
+          retention-days: 90
+      - name: Commit the new dashboard files
+        run: |
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git add data/artifacts data/state
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git commit -m "Monthly refresh: data of $(python -c "import json; print(json.load(open('data/artifacts/meta.json'))['data_downloaded'])")"
+          git push

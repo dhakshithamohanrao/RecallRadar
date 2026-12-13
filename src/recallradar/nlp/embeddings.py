@@ -25,7 +25,7 @@ def load_model(cfg: dict):
     import torch
     from sentence_transformers import SentenceTransformer
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = SentenceTransformer(cfg["nlp"]["embedding_model"], device=device)
+    model = SentenceTransformer(cfg["nlp"]["embedding_model"], device=device, revision=cfg["nlp"]["embedding_revision"])
     if device == "cuda":
         model.half()
     log.info("Model %s on %s, reads up to %d tokens", cfg["nlp"]["embedding_model"], device,

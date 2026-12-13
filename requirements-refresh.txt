@@ -1,0 +1,16 @@
+# What the monthly refresh on GitHub needs (Python 3.12, no graphics card). Versions come from the lock file:
+#   pip install -r requirements-refresh.txt -c requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cpu
+pandas
+numpy
+pyarrow
+scipy
+scikit-learn
+lightgbm
+shap
+joblib
+PyYAML
+hydra-core
+pandera
+prefect
+sentence-transformers
+torch

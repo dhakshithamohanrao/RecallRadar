@@ -11,7 +11,7 @@ warning with evidence, and measures how many weeks before the real recall it wou
 > Educational portfolio project. Alerts are statistical signals from public complaints. They are
 > not safety findings or legal advice, and the project does not judge or rank car manufacturers.
 
-**Status:** version 1.4: all core phases and four upgrades (trust checks, smarter detection, language tools, chance per warning) are done. One-page summary: [docs/write_up.md](docs/write_up.md).
+**Status:** version 1.5: all core phases and five upgrades (trust checks, smarter detection, language tools, chance per warning, monthly self-update) are done. One-page summary: [docs/write_up.md](docs/write_up.md).
 What happened in each phase: [docs/progress_log.md](docs/progress_log.md).
 
 | Home | One warning with its evidence |
@@ -73,6 +73,10 @@ Open <http://localhost:8000/docs> to try it. Example: `http://localhost:8000/ale
 | `/alerts` | Alerts, with filters for status, make, model and component |
 | `/alerts/{alert_id}` | One alert with extracts of the complaints behind it |
 | `/issues/{issue_id}` | One group of similar complaints and its alerts |
+
+Without settings the API is open, which is meant only for your own computer. To ask for keys, make one with
+`python tools/make_api_key.py` and put its hash (never the key) into the environment variable `RECALLRADAR_API_KEYS`; callers then send the key in
+the `X-API-Key` header. Each key may make 60 requests a minute (`RECALLRADAR_RATE_LIMIT`). Speed test: `python tools/load_test.py`.
 
 ## How it works
 ```mermaid
@@ -194,7 +198,7 @@ To run only the tests, the much smaller `requirements-test.txt` is enough. GitHu
    `cmpl/FLAT_CMPL.zip`, `rcl/FLAT_RCL_PRE_2010.zip`, `rcl/FLAT_RCL_POST_2010.zip`, `inv/FLAT_INV.zip`
    (406 MB zipped, 2.4 GB unzipped; this project used the files of 2026-12-12).
 2. For the language tools, put the model [ms-marco-MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) (88 MB) into the folder named in `config/config.yaml` (`ai.reader_model`).
-3. `python pipelines/run_all.py` rebuilds everything (about an hour with an NVIDIA GPU), or run the stages
+3. `python pipelines/run_all.py` rebuilds everything as one Prefect flow (about an hour with an NVIDIA GPU), or run the stages
    one by one:
 
 | Stage | Command | Writes |
@@ -209,8 +213,25 @@ To run only the tests, the much smaller `requirements-test.txt` is enough. GitHu
 | 8 Language tools | `python pipelines/run_ai.py` (about 20 minutes) | `data/processed/ai/` |
 | 9 Chance per warning | `python pipelines/run_ranking.py` (about 1 minute) | `data/processed/ranking/` |
 | 10 Dashboard files | `python pipelines/run_export.py` | `data/artifacts/` |
+| 11 Start of monthly updates | `python pipelines/run_refresh.py --make-state` | `data/state/` |
 
 Data sources, columns and why each is kept: [docs/data_dictionary.md](docs/data_dictionary.md).
+
+## Monthly update
+GitHub updates the data by itself on the 15th of every month ([refresh.yml](.github/workflows/refresh.yml)), in about 10 minutes:
+1. Download the newest NHTSA files and check every table against 46 rules.
+2. **Drift checks:** same columns as last time, older complaints still there, a normal number of complaints, normal text lengths and a
+   normal mix of car parts. If a check fails, the update stops and the dashboard keeps the last good data.
+3. Only the new complaints are read by the sentence model and joined to the existing issues (no graphics card needed).
+4. New warnings for the new month, chances, briefs and dashboard files; warnings that were already published never change.
+5. The new files are committed, and the live dashboard picks them up.
+
+The same on your computer, with the files already in `data/raw/`:
+```powershell
+.venv\Scripts\python pipelines/run_refresh.py
+```
+It starts from `data/state/` (the issues and the issue of every earlier complaint, 4 MB). After a full rebuild, `run_all.py` writes that folder again.
+The About page shows when the last update ran and what each check found. Every run also writes one JSON line per log message to `logs/recallradar.jsonl`.
 
 ## Label complaints yourself
 All hand labels so far were made by an AI assistant. To check them, two people can label the same complaints without seeing

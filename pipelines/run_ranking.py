@@ -58,7 +58,7 @@ class Bench:
         self.tables = load_tables(cfg)
         folder = resolve(cfg["paths"]["processed"])
         with open(folder / "monitor.pkl", "rb") as f:
-            m = pickle.load(f)
+            m = pickle.load(f)  # nosec B301 - a file this project wrote itself
         self.series, self.vehicle, self.stored = m["series"], m["vehicle"], m["scores"]
         rec, self.events = event_pairs(self.tables, self.series.keys, cfg)
         inv = self.events[self.events["event_id"].isin(self.tables["investigations"]["investigation_id"])]
@@ -85,10 +85,10 @@ class Bench:
         log.info("%s possible warnings 2016-2025, %.1f%% followed by a recall or investigation", f"{len(s):,}", 100 * self.y.mean())
 
     def ranking(self, class_weight):
-        name = self.out / f"models_{class_weight or 'plain'}.pkl"
+        name = self.out / f"models_{class_weight or 'plain'}_{self.series.months[-1]}.pkl"   # new data, new models
         if name.exists():
             with open(name, "rb") as f:
-                return pickle.load(f)
+                return pickle.load(f)  # nosec B301 - a file this project wrote itself
         years = range(2016, self.series.months[-1].year + 1)
         got = walk_forward_scores(self.builder, self.series, lambda d: self.events[self.events["event_date"] < d], years,
                                   self.cfg["detection"]["min_recent"], False, self.cfg["seed"], class_weight=class_weight)
@@ -153,7 +153,9 @@ def calibrate(b: Bench) -> None:
 
 
 def chosen_method(b: Bench) -> str:
-    t = pd.read_csv(b.out / "calibration.csv")
+    """Chosen once on 2018-2020 by the calibrate step; the monthly refresh reads it from the published table."""
+    file = b.out / "calibration.csv"
+    t = pd.read_csv(file) if file.exists() else pd.read_parquet(resolve(b.cfg["paths"]["artifacts"]) / "rank_calibration.parquet")
     return t.loc[t["chosen"], "method"].iat[0]
 
 

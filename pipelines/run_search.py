@@ -56,7 +56,11 @@ class Desk:
         return self.keep(name, lambda: pd.read_parquet(self.processed / f"{name}.parquet"))
 
     def vectors(self, odi_no: pd.Series, name: str = "issue_embeddings") -> np.ndarray:
-        """Stored vectors of these complaints, without loading the whole file."""
+        """Stored vectors of these complaints, without loading the whole file. The monthly refresh keeps no vector file,
+        so there the few complaints it needs are read by the model instead."""
+        if not (self.processed / f"{name}.npy").exists():
+            rows = self.keep("by_odi", lambda: self.complaints.set_index("odi_no")[["text", "make", "model"]]).loc[odi_no]
+            return self.encode(issue_texts(rows))
         ids = self.keep(f"{name}_ids", lambda: pd.Index(pd.read_parquet(self.processed / f"{name}_ids.parquet")["odi_no"]))
         return np.load(self.processed / f"{name}.npy", mmap_mode="r")[ids.get_indexer(odi_no)]
 

@@ -21,7 +21,10 @@ complaints (about 93% of all complaints since 2013). NHTSA has no part in this p
 - Not counted towards warnings: 8.1% recall letters and waiting for recall parts, 0.3% copies of the same
   text, 0.5% texts too short to read. They stay in the table with a flag.
 - Dates: only the day NHTSA **received** a complaint is used. Half of the complaints arrive within 15 days of
-  the incident, but one in ten takes 420 days or more. Some incident dates are clearly typing errors.
+  the incident, but one in ten takes 420 days or more. 110 incident dates were impossible (before 1950, such as the year 0201,
+  or after the complaint) and are left empty.
+- Every table is checked against 46 rules (`src/recallradar/ingestion/validate.py`) and each monthly download against the last one
+  (`src/recallradar/ingestion/drift.py`).
 
 ## Known gaps and distortions
 - **Not verified.** Anyone can file a complaint. It can be wrong, exaggerated or about poor maintenance.

@@ -24,3 +24,9 @@ jupyter
 pytest
 ruff
 httpx2
+hydra-core
+pandera
+prefect
+mypy
+bandit
+pip-audit

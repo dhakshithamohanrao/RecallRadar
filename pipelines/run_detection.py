@@ -20,8 +20,9 @@ from recallradar.evaluation.data import event_pairs, load_tables
 from recallradar.timeseries.detectors import rolling_sum, window_poisson_score
 from recallradar.timeseries.issue_series import build_monitor, unassigned_pool
 from recallradar.utils.config import load_config
-from recallradar.utils.logger import get_logger
+from recallradar.utils.logger import get_logger, run_id
 from recallradar.utils.paths import resolve
+from recallradar.utils.tracking import register_model
 
 log = get_logger("run_detection")
 
@@ -100,6 +101,11 @@ def main() -> None:
         pickle.dump({"series": monitor.series, "vehicle": monitor.vehicle, "scores": scores}, f)
     gain = pd.Series(models[max(models)].booster_.feature_importance("gain"), models[max(models)].feature_name_)
     (100 * gain / gain.sum()).sort_values(ascending=False).round(1).rename("importance").to_csv(folder / "feature_importance.csv")
+    newest = max(models)
+    version = register_model(cfg, models[newest], {"year": newest, "seed": cfg["seed"], **cfg["detection"]},
+                             {"series": len(monitor.series.keys), "alerts": len(alerts), "alerts_last_month": int((alerts["alert_month"] == alerts["alert_month"].max()).sum())},
+                             {"last_month": str(monitor.series.months[-1]), "run": run_id()})
+    log.info("Risk model of %d: %s", newest, f"registry version {version}" if version else "not registered (no MLflow here)")
     log.info("Detection finished in %.0f s", time.time() - start)
 
 

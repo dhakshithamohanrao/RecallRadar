@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "recallradar"
-version = "1.4.0"
+version = "1.5.0"
 description = "Early-warning system for emerging vehicle defects from public NHTSA complaints"
 requires-python = ">=3.12,<3.13"
-dependencies = ["PyYAML"]
+dependencies = ["PyYAML", "hydra-core"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -19,3 +19,14 @@ pythonpath = ["."]
 [tool.ruff]
 line-length = 100
 extend-exclude = ["notebooks"]
+
+[tool.mypy]                 # checked in CI: the code that runs every month and the API
+files = ["src/recallradar/utils", "src/recallradar/ingestion", "src/recallradar/refresh.py", "api"]
+mypy_path = "src:."
+explicit_package_bases = true
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "notebooks"]

@@ -4,11 +4,11 @@ Run from the project root:  python pipelines/run_ingestion.py
 """
 import time
 
+from recallradar.ingestion.validate import check_master
 from recallradar.preprocessing.build_master import (
     build_complaints,
     build_investigations,
     build_recalls,
-    check_tables,
 )
 from recallradar.utils.config import load_config
 from recallradar.utils.logger import get_logger
@@ -22,7 +22,7 @@ def main() -> None:
     complaints, makes = build_complaints(cfg)
     recalls = build_recalls(cfg, makes)
     investigations = build_investigations(cfg, makes)
-    check_tables(complaints, recalls, investigations, cfg)
+    log.info("All %d table rules passed", check_master(complaints, recalls, investigations, cfg))
     out = resolve(cfg["paths"]["interim"])
     for name, df in (("complaints", complaints), ("recalls", recalls),
                      ("investigations", investigations)):

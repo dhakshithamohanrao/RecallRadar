@@ -2,6 +2,7 @@
 
 Run from the project root:  python -m uvicorn api.main:app --port 8000
 Documentation to try it out:  http://localhost:8000/docs
+Keys and the rate limit: see api/security.py.
 """
 import json
 from functools import lru_cache
@@ -12,13 +13,15 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 
 from api.schemas import Alert, AlertDetail, AlertPage, Complaint, Health, Issue, Status
+from api.security import Guard
 
 ARTIFACTS = Path(__file__).resolve().parents[1] / "data" / "artifacts"
 YEAR_BIN = 4
 DISCLAIMER = ("Learning and portfolio project. Alerts are statistical signals from public complaints and are not safety findings "
               "or legal advice.")
 
-app = FastAPI(title="RecallRadar API", version="1.0.0", description=DISCLAIMER)
+app = FastAPI(title="RecallRadar API", version="1.1.0", description=DISCLAIMER)
+app.add_middleware(Guard)
 
 
 @lru_cache

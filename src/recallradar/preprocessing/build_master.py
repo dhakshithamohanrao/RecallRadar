@@ -16,7 +16,6 @@ from recallradar.preprocessing.normalise_entities import normalise_frame
 from recallradar.utils.logger import get_logger
 
 log = get_logger("build_master")
-PERSONAL = {"vin", "city", "state", "dealer_name", "dealer_tel", "operator", "owner"}
 
 
 def _keep(df: pd.DataFrame, mask: pd.Series, why: str) -> pd.DataFrame:
@@ -60,6 +59,9 @@ def build_complaints(cfg: dict) -> tuple[pd.DataFrame, list[str]]:
 
     bad_year = one["model_year"] > one["received_date"].dt.year + 2
     one.loc[bad_year, "model_year"] = pd.NA
+    bad_day = (one["incident_date"] < "1950-01-01") | (one["incident_date"] > one["received_date"])
+    log.info("  cleared %9s impossible incident dates (typing errors such as the year 0201)", f"{bad_day.sum():,}")
+    one.loc[bad_day, "incident_date"] = pd.NaT
     one["text"] = one["text"].map(clean_text)
     one["is_short"] = one["text"].str.len() < cfg["nlp"]["min_text_chars"]
     one["is_english"] = one["text"].map(is_english)
@@ -110,27 +112,3 @@ def build_investigations(cfg: dict, makes: list[str]) -> pd.DataFrame:
                       ["open_date", "component_raw", "campaign_no", "subject"])
     log.info("  kept %s investigations", f"{out['investigation_id'].nunique():,}")
     return out.sort_values(["open_date", "investigation_id", "model"]).reset_index(drop=True)
-
-
-def check_tables(complaints: pd.DataFrame, recalls: pd.DataFrame, inv: pd.DataFrame,
-                 cfg: dict) -> None:
-    """Stop the pipeline when a table breaks a rule, with a message that names the rule."""
-    last = pd.Timestamp(cfg["scope"]["received_to"])
-    rules = {
-        "complaint IDs are unique": complaints["odi_no"].is_unique,
-        "no complaint is received in the future": complaints["received_date"].max() <= last,
-        "every complaint has a make, model and component group":
-            complaints[["make", "model", "component_group"]].ne("").all(axis=None),
-        "model years are plausible": complaints["model_year"].dropna().between(1950, 2035).all(),
-        "recall keys are unique":
-            not recalls.duplicated(["campaign_no", "make", "model"]).any(),
-        "recall year ranges are ordered": (recalls["year_from"] <= recalls["year_to"]).fillna(True).all(),
-        "every recall has a date": recalls["recall_date"].notna().all(),
-        "investigation keys are unique":
-            not inv.duplicated(["investigation_id", "make", "model"]).any(),
-        "no personal columns": not PERSONAL & {c.lower() for t in (complaints, recalls, inv) for c in t},
-    }
-    failed = [name for name, ok in rules.items() if not ok]
-    if failed:
-        raise ValueError(f"Master tables break these rules: {failed}")
-    log.info("All %d table checks passed", len(rules))

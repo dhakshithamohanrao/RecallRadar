@@ -80,3 +80,14 @@ def test_issue_page_shows_the_chance():
         at.session_state["alert_id"] = chosen
         at.run()
         assert not at.exception and any(m.label == "Chance" for m in at.metric)
+
+
+def test_about_page_explains_the_monthly_update():
+    from app.components.monitoring import RESULT, checks, refresh_text
+    at = open_page("app/pages/6_About_Data.py")
+    assert not at.exception and any("Data checks" in m.value for m in at.markdown)
+    assert "not run yet" in refresh_text(None)
+    info = {"finished": "2027-01-15T06:40:00+00:00", "where": "GitHub Actions", "last_complaint": "2027-01-12",
+            "new_complaints": {"complaints_read": 6123}, "total_minutes": 31.4}
+    assert "6,123 new complaints" in refresh_text(info) and "2027-01-15" in refresh_text(info)
+    assert checks()["Result"].isin(RESULT.values()).all()

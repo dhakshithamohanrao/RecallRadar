@@ -101,5 +101,10 @@ All hand labels were made by an AI assistant, see the [data sheet](data_sheet.md
 38% above and the label results as provisional.
 
 ## Upkeep
-The data was downloaded once, on 2026-12-12. Nothing is updated automatically. To refresh: download the files again, change
-`scope.received_to` and `series.last_month` in `config/config.yaml`, and run `python pipelines/run_all.py`.
+Since version 1.5 the data is updated on the 15th of every month by GitHub Actions (`pipelines/run_refresh.py`):
+- The issues stay as they were found on 2014-2021; new complaints join the nearest one or stay unassigned. The share that fits no issue is worth
+  watching; when it keeps growing, run the full rebuild (`python pipelines/run_all.py`), which also finds issues again.
+- The ranking is retrained every month on everything known by then, and each version is kept in the MLflow model registry (`recallradar-risk`).
+- Published warnings never change. Without this, one new series moved 33 of 2,380 older warnings in a test.
+- 46 table rules and the drift checks stop the update when the files change shape, lose older rows, or the newest month looks unusual
+  (limits set so that none of the 155 months from 2014 to 2026 would have failed).

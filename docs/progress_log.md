@@ -287,3 +287,29 @@ Choices on 2017-2020, test 2022-2025, 2021 left out.
   before the first run; a test now proves that later years never change an earlier chance.
 - Venn-Abers ranges only count the chance error inside the past data. The real uncertainty comes from years being different, so the range now learns from that.
 
+
+## Pro phase 5 - Professional MLOps (2026-12-13)
+Goal: make the pipeline update itself every month, check every new download, and stop when something looks wrong.
+Code: `pipelines/run_refresh.py`, `src/recallradar/refresh.py`, `src/recallradar/ingestion/{validate,drift,download}.py`, `.github/workflows/refresh.yml`.
+
+| Step | What was done | Result |
+|---|---|---|
+| P5.1 Validation | Pandera rules for the three master tables (46 rules: types, ranges, unique keys, known component groups, no personal columns) | Found 110 impossible incident dates (e.g. year 0201), now cleared. Recall numbers with letters (21V00A000) and 5-digit investigation numbers are real and allowed |
+| P5.1 Versions of data | No DVC: there is no free place for 2.4 GB of raw files. Each publication records its download date, row counts and columns (`data/state/profile.json`, `data/artifacts/refresh.json`), and git keeps every version of both | |
+| P5.2 Faster tables | Not needed: pandas loads 2.28 million rows in 8 s. 80% of the 3 minutes is cleaning each text in Python, which DuckDB or Polars would not speed up | |
+| P5.3 Orchestration | Prefect flows: `run_all.py` (full rebuild) and `run_refresh.py` (monthly). No server, no usage data sent | |
+| P5.4 Config and registry | Settings go through Hydra, so one run can change them without editing the file (`RECALLRADAR_OVERRIDES`). Each detection run puts the risk model into the MLflow registry (`recallradar-risk`, alias `current`) | |
+| P5.5 Monthly refresh | GitHub Actions on the 15th: download, check, add new complaints, rebuild warnings and chances, commit the dashboard files | 5.6 minutes on this PC without the graphics card (the new complaints of a month: 6,322 read in 57 s) |
+| P5.6 Drift checks | Columns of the raw files and tables, older rows still present, complaints in the newest month, text length, short texts, component mix. A fail stops the run before anything is published | On 155 past months (2014-2026): no fail, 4 warnings (April and May 2020, two shifts in the component mix) |
+| P5.7 CI | New job: mypy on the monthly code and the API, bandit security scan, pip-audit of all pinned packages | No known vulnerabilities; two real points fixed (the sentence model is now pinned to an exact version) |
+| P5.8 Logging | Every log line also goes to `logs/recallradar.jsonl` with the run id, stage and numbers; keys and tokens are replaced by [hidden] | |
+| P5.9 API | Optional API keys (only their SHA-256 is stored), 60 requests a minute per key, 429 with Retry-After | Load test, 3,000 requests from 16 threads: 909 a second, median 11 ms, 95% under 32 ms, no errors |
+| P5.10 One command | `python pipelines/run_refresh.py --download` on a fresh copy of the repository is what GitHub runs every month | |
+
+**Does the quick monthly run give the same answer as the full rebuild?** Test: pretend the last publication was on 2026-11-10, then refresh with the
+files of 2026-12-12 and compare with the full rebuild.
+- With the same issue for every complaint, warnings and scores are identical (2,380 of 2,380, largest score difference 0).
+- Without the graphics card, 15 of the 6,322 new complaints get a different issue (rounding). That added one series out of 41,346.
+- **Found on the way:** that one extra series made the ranking retrain slightly differently and changed 33 of 2,380 *older* warnings. This would happen
+  every month. Now warnings that were published stay exactly as they were, and only the new month gets new warnings.
+- After that change: all 2,360 published warnings unchanged, and the 20 November warnings are the same 20 as in the full rebuild.

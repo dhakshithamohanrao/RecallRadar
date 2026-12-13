@@ -3,6 +3,7 @@
 Run run_detection.py first. From the project root:  python pipelines/run_evaluation.py
 """
 import pickle
+import sys
 import time
 
 import numpy as np
@@ -76,12 +77,37 @@ def recall_links(complaints: pd.DataFrame, monitor, recalls: pd.DataFrame) -> pd
     return recall_issues(citing, monitor.issues.set_index("issue_id")["component_group"], recalls)
 
 
+def save_outcomes(g: Grader, tables: dict, detectable: set, folder, cfg: dict) -> None:
+    """The recall table of the dashboard uses the warnings of the current version, see run_smarter.py for its comparison."""
+    ev = cfg["evaluation"]
+    a = g.only_new(pd.read_parquet(folder / "alerts.parquet"))
+    out = recall_outcomes(tables["recalls"], g.pairs[0], a, ev["max_lead_months"], ev["late_window_months"])
+    out = out.assign(detectable=out["campaign_no"].isin(detectable), linked=out["campaign_no"].isin(g.links["event_id"]))
+    exact = recall_outcomes(g.linked, g.links, a, ev["max_lead_months"], ev["late_window_months"]).set_index("campaign_no")["outcome"]
+    out["right_failure"] = out["campaign_no"].map(exact)
+    out.to_parquet(folder / "recall_outcomes.parquet", index=False)
+
+
+def live(cfg: dict, folder) -> None:
+    """Monthly refresh: only the recall table of the dashboard, not the comparison of methods."""
+    tables = load_tables(cfg)
+    monitor = build_monitor(tables["complaints"], cfg)
+    official = official_series(tables["complaints"], cfg)
+    detectable = detectable_recalls(official, event_pairs(tables, official.keys, cfg)[0], cfg["evaluation"]["signal_min_complaints"])
+    links = recall_links(tables["complaints"], monitor, tables["recalls"])
+    save_outcomes(Grader(monitor.series, tables, cfg, detectable, links), tables, detectable, folder, cfg)
+
+
 def main() -> None:
     cfg, start, folder = load_config(), time.time(), resolve(load_config()["paths"]["processed"])
+    if "--live" in sys.argv:
+        live(cfg, folder)
+        log.info("Recall table finished in %.0f s", time.time() - start)
+        return
     ev, d, boot = cfg["evaluation"], cfg["detection"], cfg["evaluation"]["bootstrap_samples"]
     tables = load_tables(cfg)
     with open(folder / "monitor.pkl", "rb") as f:
-        saved = pickle.load(f)
+        saved = pickle.load(f)  # nosec B301 - a file this project wrote itself
     monitor = build_monitor(tables["complaints"], cfg)
     issues, vehicle = monitor.series, monitor.vehicle
     assert (issues.keys.to_numpy() == saved["series"].keys.to_numpy()).all(), "run_detection.py is out of date"
@@ -160,14 +186,7 @@ def main() -> None:
                 pairs.append({"warnings": which, "compared_with": n, "extra_coverage": diff.mean(), "low": low, "high": high})
     pd.DataFrame(pairs).to_csv(folder / "paired_differences.csv", index=False)
 
-    # The recall table of the dashboard uses the warnings of the current version, see run_smarter.py for its comparison.
-    g = kept[main_name][0]
-    a = g.only_new(pd.read_parquet(folder / "alerts.parquet"))
-    out = recall_outcomes(tables["recalls"], g.pairs[0], a, ev["max_lead_months"], ev["late_window_months"])
-    out = out.assign(detectable=out["campaign_no"].isin(detectable), linked=out["campaign_no"].isin(g.links["event_id"]))
-    exact = recall_outcomes(g.linked, g.links, a, ev["max_lead_months"], ev["late_window_months"]).set_index("campaign_no")["outcome"]
-    out["right_failure"] = out["campaign_no"].map(exact)
-    out.to_parquet(folder / "recall_outcomes.parquet", index=False)
+    save_outcomes(kept[main_name][0], tables, detectable, folder, cfg)
     log.info("Evaluation finished in %.0f s", time.time() - start)
 
 

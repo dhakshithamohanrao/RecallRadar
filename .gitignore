@@ -12,6 +12,7 @@ data/interim/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !data/interim/.gitkeep
+!data/state/
 models/*.joblib
 logs/
 .cache/

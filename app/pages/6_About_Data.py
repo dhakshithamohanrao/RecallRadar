@@ -8,6 +8,7 @@ import streamlit as st
 
 from app.components.cards import footer, page
 from app.components.data_access import meta
+from app.components.monitoring import data_checks
 
 page("About", "info")
 m = meta()
@@ -50,4 +51,5 @@ street addresses, web addresses and names of people that are recognised inside t
 ### Code
 [github.com/dhakshithamohanrao/RecallRadar](https://github.com/dhakshithamohanrao/RecallRadar)
 """)
+data_checks()
 footer()

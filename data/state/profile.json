@@ -1,0 +1,58 @@
+{
+  "downloaded": "2026-12-12",
+  "last_complaint": "2026-12-10",
+  "schema": {
+    "complaints": {
+      "complaint_id": "str",
+      "odi_no": "str",
+      "received_date": "datetime64[us]",
+      "incident_date": "datetime64[us]",
+      "make": "str",
+      "model": "str",
+      "model_year": "Int64",
+      "component_raw": "str",
+      "component_group": "str",
+      "component_groups": "str",
+      "text": "str",
+      "crash": "bool",
+      "fire": "bool",
+      "injured": "int16",
+      "deaths": "int16",
+      "is_short": "bool",
+      "is_english": "bool",
+      "is_recall_notice": "bool",
+      "mentions_campaign": "bool",
+      "is_duplicate": "bool"
+    },
+    "recalls": {
+      "campaign_no": "str",
+      "make": "str",
+      "model": "str",
+      "year_from": "Int64",
+      "year_to": "Int64",
+      "component_groups": "str",
+      "recall_date": "datetime64[us]",
+      "component_raw": "str",
+      "influenced_by": "str",
+      "units_affected": "int64",
+      "defect_text": "str"
+    },
+    "investigations": {
+      "investigation_id": "str",
+      "make": "str",
+      "model": "str",
+      "year_from": "Int64",
+      "year_to": "Int64",
+      "component_groups": "str",
+      "open_date": "datetime64[us]",
+      "component_raw": "str",
+      "campaign_no": "str",
+      "subject": "str"
+    }
+  },
+  "rows": {
+    "complaints": 866033,
+    "recalls": 9848,
+    "investigations": 1342
+  }
+}

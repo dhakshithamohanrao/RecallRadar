@@ -27,6 +27,7 @@ from recallradar.summarization.issue_brief import brief, check, typical
 from recallradar.timeseries import topics
 from recallradar.utils.config import load_config
 from recallradar.utils.logger import get_logger
+from recallradar.utils.paths import resolve
 
 log = get_logger("run_ai")
 
@@ -222,15 +223,16 @@ def trends(d: Desk) -> None:
 
 
 # --- briefs --------------------------------------------------------------------------------------------------------------
-def briefs(d: Desk) -> None:
-    alerts = d.table("alerts").set_index("alert_id")
+def write_briefs(d: Desk, alerts: pd.DataFrame, compare: bool = True) -> tuple[pd.DataFrame, pd.DataFrame, int, np.ndarray]:
+    """Facts and quotes of each warning; with `compare`, also how well the chosen complaints describe the next 6 months."""
+    alerts = alerts.set_index("alert_id")
     s, start = support(d, alerts.reset_index()), time.time()
     uniq = s.drop_duplicates("odi_no")
     s = s.merge(pd.DataFrame([extract(t).as_dict() for t in uniq["text"]]).assign(odi_no=uniq["odi_no"].to_numpy()), on="odi_no")
     log.info("Facts of %s complaints in %.0f s", f"{len(uniq):,}", time.time() - start)
     keys = ["issue_id", "make", "model", "year_group"]
-    later = dict(list(d.grouped()[[*keys, "odi_no", "received_date"]].groupby(keys)))
-    made, quotes, wrong, compare = [], [], 0, []
+    later = dict(list(d.grouped()[[*keys, "odi_no", "received_date"]].groupby(keys))) if compare else {}
+    made, quotes, wrong, compared = [], [], 0, []
     for alert_id, f in s.groupby("alert_id"):
         f = f.sort_values("received_date", ignore_index=True)
         v, w = d.vectors(f["odi_no"]).astype(np.float32), alerts.loc[alert_id]
@@ -238,19 +240,42 @@ def briefs(d: Desk) -> None:
         wrong += bool(check(fact, q, f))
         made.append({"alert_id": alert_id, **fact})
         quotes += [{"alert_id": alert_id, **x} for x in q]
+        if not compare:
+            continue
         g = later[tuple(w[keys])]
         g = g[g["received_date"].between(w["alert_date"], w["alert_date"] + pd.DateOffset(months=6))]
         if len(g) >= 3 and len(f) >= 4:                            # do the chosen ones also describe what came next?
             ahead = d.vectors(g["odi_no"]).astype(np.float32).mean(axis=0)
-            some = np.random.default_rng(len(compare)).choice(len(f), 3, replace=False)
-            compare.append([float((v[i] @ ahead).mean()) for i in (typical(v), [-3, -2, -1], some)])
-    made, quotes, m = pd.DataFrame(made), pd.DataFrame(quotes), np.array(compare)
+            some = np.random.default_rng(len(compared)).choice(len(f), 3, replace=False)
+            compared.append([float((v[i] @ ahead).mean()) for i in (typical(v), [-3, -2, -1], some)])
+    return pd.DataFrame(made), pd.DataFrame(quotes), wrong, np.array(compared)
+
+
+def briefs(d: Desk) -> None:
+    made, quotes, wrong, m = write_briefs(d, d.table("alerts"))
     made.to_parquet(d.out / "briefs.parquet", index=False)
     quotes.to_parquet(d.out / "brief_quotes.parquet", index=False)
     low, high = bootstrap_ci(pd.Series(m[:, 0] - m[:, 1]))
     d.save(pd.DataFrame([{"briefs": len(made), "quotes": len(quotes), "briefs_with_a_wrong_fact": wrong, "warnings_compared": len(m), "typical": m[:, 0].mean(),
                           "newest": m[:, 1].mean(), "random": m[:, 2].mean(), "typical_minus_newest": (m[:, 0] - m[:, 1]).mean(), "low": low, "high": high,
                           "typical_is_closer": (m[:, 0] > m[:, 1]).mean()}]), "briefs_check")
+
+
+def new_briefs(d: Desk) -> None:
+    """Monthly refresh: published warnings keep their brief (found by vehicle, issue and month, as numbers may move up),
+    and only new warnings get one. The complaints behind a published warning all came before it, so its brief is the same."""
+    art, keys = resolve(d.cfg["paths"]["artifacts"]), ["issue_id", "make", "model", "year_group", "alert_month"]
+    alerts = d.table("alerts")
+    old = pd.read_parquet(art / "alerts.parquet")[["alert_id", *keys]].astype({"alert_month": str})
+    now = alerts[["alert_id", *keys]].astype({"alert_month": str})
+    rename = old.merge(now, on=keys, suffixes=("_old", "")).set_index("alert_id_old")["alert_id"]
+    kept = [pd.read_parquet(art / f"{name}.parquet").pipe(lambda t: t[t["alert_id"].isin(rename.index)]).assign(
+        alert_id=lambda t: t["alert_id"].map(rename)) for name in ("ai_briefs", "ai_quotes")]
+    todo = alerts[~alerts["alert_id"].isin(kept[0]["alert_id"])]
+    made, quotes, wrong, _ = write_briefs(d, todo, compare=False)
+    pd.concat([kept[0], made], ignore_index=True).sort_values("alert_id").to_parquet(d.out / "briefs.parquet", index=False)
+    pd.concat([kept[1], quotes], ignore_index=True).sort_values(["alert_id"], kind="stable").to_parquet(d.out / "brief_quotes.parquet", index=False)
+    log.info("Briefs: %d kept, %d new (%d with a wrong fact)", len(kept[0]), len(made), wrong, extra={"kept": len(kept[0]), "new": len(made)})
 
 
 # --- privacy and strange texts -------------------------------------------------------------------------------------------
@@ -266,7 +291,7 @@ def privacy(d: Desk) -> None:
                           "quotes_with_something_left_to_hide": sum(publishable(q) != q for q in quotes["quote"])}]), "privacy")
 
 
-STEPS = {"copies": copies, "search": find, "light": small, "judges": judges, "extraction": extraction, "topics": trends, "briefs": briefs, "privacy": privacy, "examples": examples}
+STEPS = {"copies": copies, "search": find, "light": small, "judges": judges, "extraction": extraction, "topics": trends, "briefs": briefs, "new_briefs": new_briefs, "privacy": privacy, "examples": examples}
 
 
 def main() -> None:

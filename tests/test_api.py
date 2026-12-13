@@ -47,3 +47,36 @@ def test_unknown_ids_and_bad_values_are_refused():
     assert client.get("/issues/nope").status_code == 404
     assert client.get("/alerts", params={"limit": 0}).status_code == 422
     assert client.get("/alerts", params={"status": "maybe"}).status_code == 422
+
+
+def guarded(keys=None, per_minute=100):
+    from fastapi import FastAPI
+
+    from api.security import Guard
+    small = FastAPI()
+    small.add_middleware(Guard, keys=keys, per_minute=per_minute)
+    small.get("/health")(lambda: {"ok": True})
+    small.get("/data")(lambda: {"ok": True})
+    return TestClient(small)
+
+
+def test_a_key_is_needed_when_keys_are_set():
+    from api.security import key_hash
+    c = guarded({key_hash("right-key")})
+    assert c.get("/health").status_code == 200                       # always open
+    assert c.get("/data").status_code == 401
+    assert c.get("/data", headers={"X-API-Key": "wrong"}).status_code == 401
+    assert c.get("/data", headers={"X-API-Key": "right-key"}).status_code == 200
+
+
+def test_too_many_requests_get_429_with_a_wait():
+    c = guarded(per_minute=3)
+    codes = [c.get("/data").status_code for _ in range(4)]
+    assert codes == [200, 200, 200, 429]
+    r = c.get("/data")
+    assert int(r.headers["Retry-After"]) >= 1 and c.get("/health").status_code == 200
+
+
+def test_answers_say_how_many_requests_are_left():
+    r = guarded(per_minute=5).get("/data")
+    assert r.headers["X-RateLimit-Limit"] == "5" and r.headers["X-RateLimit-Remaining"] == "4"

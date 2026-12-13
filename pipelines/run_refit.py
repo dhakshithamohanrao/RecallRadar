@@ -63,7 +63,7 @@ def catalogue(complaints: pd.DataFrame, vectors: np.ndarray, cfg: dict, folder) 
     centroids, text, words, talk = np.load(processed / "issue_centroids.npy"), complaints["text"], {}, {}
     for when in quarters(cfg):
         with open(folder / f"clusters_{when:%Y_%m}.pkl", "rb") as f:
-            clusters, centres, members = pickle.load(f)
+            clusters, centres, members = pickle.load(f)  # nosec B301 - a file this project wrote itself
         known = len(issues)
         issues, centroids, where = grow_catalogue(issues, centroids, clusters, centres, when, c["merge_min_similarity"])
         ids = pd.Series(issues["issue_id"].to_numpy()[where[members["cluster"]]], index=members["row"])
