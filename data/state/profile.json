@@ -1,6 +1,6 @@
 {
-  "downloaded": "2026-12-13",
-  "last_complaint": "2026-12-10",
+  "downloaded": "2026-12-16",
+  "last_complaint": "2026-12-13",
   "schema": {
     "complaints": {
       "complaint_id": "str",
@@ -51,8 +51,8 @@
     }
   },
   "rows": {
-    "complaints": 866033,
-    "recalls": 9848,
+    "complaints": 866617,
+    "recalls": 9853,
     "investigations": 1342
   }
 }
